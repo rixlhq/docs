@@ -2,6 +2,7 @@ import {createFileRoute, notFound} from "@tanstack/react-router";
 import type {TOCItemType} from "fumadocs-core/toc";
 import {getPageImage} from "@/lib/images";
 import {getBaseUrl} from "@/lib/base-url";
+import {getPageMeta, SITE_NAME} from "@/lib/page-meta";
 import {DocsBody, DocsDescription, DocsPage, DocsTitle} from "fumadocs-ui/page";
 import SharedLayout from "@/components/layout/shared/shared-layout";
 import {getMDXComponents} from "@/components/mdx-components";
@@ -38,24 +39,21 @@ export const Route = createFileRoute("/$lang/$")({
   head: ({loaderData: _loaderData}) => {
     if (!_loaderData) return {};
     const {page} = _loaderData;
-    const appName = "Rixl Docs";
     const imageUrl = getPageImage(page.slugs, page.locale).url;
-    const isHome = page.slugs.join("/") === "home";
-    const pageTitle = isHome ? "Rixl Developer Documentation" : page.data.title;
-    const title = isHome ? pageTitle : `${pageTitle} - ${appName}`;
+    const {title, socialTitle, description} = getPageMeta({...page.data, slugs: page.slugs, operation: page.operation});
 
     return {
       meta: [
         {title},
-        {name: "description", content: page.data.description},
-        {name: "application-name", content: appName},
-        {property: "og:title", content: pageTitle},
-        {property: "og:description", content: page.data.description},
+        {name: "description", content: description},
+        {name: "application-name", content: SITE_NAME},
+        {property: "og:title", content: socialTitle},
+        {property: "og:description", content: description},
         {property: "og:image", content: imageUrl},
-        {property: "og:site_name", content: appName},
+        {property: "og:site_name", content: SITE_NAME},
         {name: "twitter:card", content: "summary_large_image"},
-        {name: "twitter:title", content: pageTitle},
-        {name: "twitter:description", content: page.data.description},
+        {name: "twitter:title", content: socialTitle},
+        {name: "twitter:description", content: description},
         {name: "twitter:image", content: imageUrl},
       ],
       // Also read at build time to turn prerendered redirect routes into real

@@ -7,6 +7,7 @@ import {createElement} from "react";
 import type {OpenAPIPageProps_Spec} from "fumadocs-openapi/ui";
 import {source} from "../../lib/source.server";
 import {APIPage} from "../../components/mdx/api-page.server";
+import type {ApiOperation} from "../../lib/page-meta";
 
 export const treeLoader = createServerFn({
   method: "GET",
@@ -51,6 +52,7 @@ export const loader = createServerFn({
           title: page.data.title,
           description: page.data.description,
         },
+        operation: getApiOperation(apiPage),
       },
       apiPage: apiPage
         ? {
@@ -76,6 +78,11 @@ export const getApiEntrySlug = createServerFn({
     const prefix = `/${lang}/`;
     return url.startsWith(prefix) ? url.slice(prefix.length) : url.replace(/^\/+/, "");
   });
+
+function getApiOperation(apiPage: StaticOpenApiPage | undefined): ApiOperation | undefined {
+  const operation = apiPage?.props.operations?.[0];
+  return operation ? {method: operation.method, path: operation.path} : undefined;
+}
 
 interface StaticOpenApiPage {
   props: OpenAPIPageProps_Spec;
