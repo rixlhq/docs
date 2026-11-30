@@ -22,7 +22,8 @@ export function SearchTrigger({hideIfDisabled, size: _size, color: _color, varia
     <Button
       type="button"
       variant="ghost"
-      size="icon-sm"
+      size="sm"
+      shape="square"
       data-search=""
       aria-label={m.openSearch()}
       className={className}

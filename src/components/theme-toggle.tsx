@@ -42,7 +42,8 @@ export function ThemeToggle({
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size="base"
+      shape="square"
       className={className}
       aria-label={m.toggleTheme()}
       onClick={() => setTheme(nextTheme())}

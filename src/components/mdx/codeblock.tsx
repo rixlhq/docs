@@ -8,7 +8,6 @@ import {m} from "@/paraglide/messages";
 import {mergeRefs} from "@/lib/merge-refs";
 import {cn} from "cn";
 import {Button} from "@rixl/ui/button";
-import {Tooltip, TooltipContent, TooltipTrigger} from "@rixl/ui/tooltip";
 
 /**
  * Local copy of `fumadocs-ui/components/codeblock` so the copy button's
@@ -60,9 +59,11 @@ function CodeBlockHeader({
   copyButton: ReactNode;
 }) {
   return (
-    <div className="flex text-fd-muted-foreground items-center gap-2 h-9.5 border-b px-4">
-      {typeof icon === "string" ? <div className="[&_svg]:size-3.5" dangerouslySetInnerHTML={{__html: icon}} /> : icon}
-      <figcaption className="flex-1 truncate">{title}</figcaption>
+    <div className="flex items-center gap-2 h-9.5 border-b px-4">
+      <div className="flex items-center gap-2 flex-1 min-w-0 text-fd-muted-foreground">
+        {typeof icon === "string" ? <div className="[&_svg]:size-3.5" dangerouslySetInnerHTML={{__html: icon}} /> : icon}
+        <figcaption className="flex-1 truncate">{title}</figcaption>
+      </div>
       {Actions({className: "-me-2", children: copyButton})}
     </div>
   );
@@ -173,24 +174,19 @@ function CodeBlockCopyButton({
   });
 
   return (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-xs"
-            data-checked={checked || undefined}
-            {...props}
-            aria-label={checked ? m.copiedText() : m.copyText()}
-            onClick={onClick}
-          >
-            {checked ? <Check /> : <Clipboard />}
-          </Button>
-        }
-      />
-      <TooltipContent>{checked ? m.copiedText() : m.copyText()}</TooltipContent>
-    </Tooltip>
+    <Button
+      type="button"
+      variant="ghost"
+      size="xs"
+      shape="square"
+      data-checked={checked || undefined}
+      {...props}
+      aria-label={checked ? m.copiedText() : m.copyText()}
+      title={checked ? m.copiedText() : m.copyText()}
+      onClick={onClick}
+    >
+      {checked ? <Check /> : <Clipboard />}
+    </Button>
   );
 }
 

@@ -41,9 +41,7 @@ export function UserActions() {
       <Badge variant="secondary">Pro Plan</Badge>
 
       <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="default">Manage Subscription</Button>
-        </DialogTrigger>
+        <DialogTrigger render={<Button variant="primary">Manage Subscription</Button>} />
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Subscription Settings</DialogTitle>

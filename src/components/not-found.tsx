@@ -16,7 +16,7 @@ export function NotFound() {
         <h2 className="text-2xl font-semibold">{m.pageNotFound()}</h2>
         <p className="text-lg max-w-lg mx-auto leading-relaxed text-fd-muted-foreground">{m.pageNotFoundDesc()}</p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <Link to="/" className={cn(buttonVariants({variant: "default"}))}>
+          <Link to="/" className={cn(buttonVariants({variant: "primary"}))}>
             <HomeIcon />
             {m.returnHome()}
           </Link>

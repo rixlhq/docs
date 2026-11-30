@@ -14,7 +14,7 @@ interface ViewOptionsMenuProps {
 export function ViewOptionsMenu({open, onOpenChange, children}: ViewOptionsMenuProps) {
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
-      <DropdownMenuTrigger render={<Button type="button" variant="outline" size="icon-sm" aria-label={m.viewOptions()} />}>
+      <DropdownMenuTrigger render={<Button type="button" variant="outline" size="sm" shape="square" aria-label={m.viewOptions()} />}>
         <ChevronDown />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">{children}</DropdownMenuContent>
