@@ -1,6 +1,6 @@
 "use client";
 import {Laptop, Moon, Sun} from "lucide-react";
-import {useTheme} from "next-themes";
+import {useTheme} from "fumadocs-ui/provider/base";
 import {type HTMLAttributes, useSyncExternalStore} from "react";
 import {m} from "@/paraglide/messages";
 import {Button} from "@rixl/ui/button";
