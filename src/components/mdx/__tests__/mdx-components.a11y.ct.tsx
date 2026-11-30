@@ -2,7 +2,7 @@ import {createMemoryHistory, createRootRoute, createRouter, RouterProvider} from
 import type {ReactNode} from "react";
 import {afterEach, describe, expect, test} from "vite-plus/test";
 import {render} from "vitest-browser-react";
-import {axeViolations, contrastRatio, effectiveBackground, setTheme} from "../../../../test/a11y.ts";
+import {axeViolations, computedColor, contrastRatio, effectiveBackground, setTheme} from "../../../../test/a11y.ts";
 import {Banner} from "../banner";
 import {Callout} from "../callout";
 import {Card} from "../card";
@@ -47,6 +47,23 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
     );
 
     expect(await axeViolations(container)).toEqual([]);
+
+    // axe's color-contrast rule returns no result for these tinted elements,
+    // so measure the ratios directly: title/description >= 4.5:1 (WCAG 1.4.3),
+    // icon >= 3:1 (WCAG 1.4.11) against the effective background.
+    const alert = container.querySelector('[data-slot="alert"]') as HTMLElement;
+    const title = alert.querySelector('[data-slot="alert-title"]') as HTMLElement;
+    const description = alert.querySelector('[data-slot="alert-description"]') as HTMLElement;
+    const icon = alert.querySelector("svg") as Element;
+    const titleRatio = contrastRatio(computedColor(title), effectiveBackground(title));
+    const descriptionRatio = contrastRatio(computedColor(description), effectiveBackground(description));
+    const iconRatio = contrastRatio(computedColor(icon), effectiveBackground(icon));
+    console.log(
+      `Callout ${type} (${theme}): title ${titleRatio.toFixed(2)}, description ${descriptionRatio.toFixed(2)}, icon ${iconRatio.toFixed(2)}`
+    );
+    expect(titleRatio).toBeGreaterThanOrEqual(4.5);
+    expect(descriptionRatio).toBeGreaterThanOrEqual(4.5);
+    expect(iconRatio).toBeGreaterThanOrEqual(3);
   });
 
   test("Cards in Columns: internal, external, branded and plain", async () => {
@@ -117,9 +134,6 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
     // The copy button is icon-only: axe's color-contrast rule only checks text,
     // so measure WCAG 1.4.11 non-text contrast on the icon's currentColor.
     const copyButton = container.querySelector("button") as HTMLElement;
-    const [r, g, b] = getComputedStyle(copyButton)
-      .color.match(/[\d.]+/g)!
-      .map(Number);
-    expect(contrastRatio([r, g, b], effectiveBackground(copyButton))).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(computedColor(copyButton), effectiveBackground(copyButton))).toBeGreaterThanOrEqual(3);
   });
 });

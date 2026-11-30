@@ -111,7 +111,7 @@ function MobileSidebarTrigger() {
           size: "sm",
           shape: "square",
         }),
-        "p-2 md:hidden"
+        "md:hidden"
       )}
     >
       <Menu className="size-5" />
