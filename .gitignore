@@ -60,3 +60,6 @@ reports/mutation
 # harness & tool caches
 .opencode/
 project.inlang/cache/
+
+# wrangler dev state
+.wrangler

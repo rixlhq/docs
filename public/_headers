@@ -1,4 +1,9 @@
+# Hashed files never change content, so browsers keep them a year. A missing
+# one gets an uncached 404 from the Worker (src/worker), not this header.
+# /assets/ is the old prefix.
 /assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/static/*
   Cache-Control: public, max-age=31536000, immutable
 
 /*

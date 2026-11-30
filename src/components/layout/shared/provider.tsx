@@ -4,8 +4,9 @@ import {RootProvider} from "fumadocs-ui/provider/base";
 import type {ReactNode} from "react";
 import {lazy} from "react";
 import {i18n} from "@/lib/i18n.ts";
+import {reloadOnMissingModule} from "@/lib/chunk-recovery";
 
-const SearchDialog = lazy(() => import("@/components/search"));
+const SearchDialog = lazy(reloadOnMissingModule(() => import("@/components/search")));
 
 const {provider} = defineI18nUI(i18n, {
   // English is the base locale: fumadocs falls back to the source text,

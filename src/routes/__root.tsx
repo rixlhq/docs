@@ -5,6 +5,10 @@ import appCss from "@/styles/app.css?url";
 import {i18n} from "@/lib/i18n";
 import {Provider} from "@/components/layout/shared/provider.tsx";
 import {Body} from "@/components/layout/shared/layout-client.tsx";
+import {BOOT_RECOVERY_SCRIPT} from "@/lib/boot-recovery";
+import {startChunkRecovery} from "@/lib/chunk-recovery";
+
+let hasStartedChunkRecovery = false;
 
 export const Route = createRootRoute({
   head: () => ({
@@ -22,6 +26,10 @@ export const Route = createRootRoute({
       {rel: "manifest", href: "/manifest.json"},
       {rel: "stylesheet", href: appCss},
     ],
+    // First, so it is listening before any startup script can fail to load:
+    // reloads (or reports a stuck page), which startChunkRecovery cannot do
+    // from inside the bundle that failed.
+    scripts: [{children: BOOT_RECOVERY_SCRIPT}],
   }),
   // The document is the shell, not the root component: TanStack then still
   // renders it around error and not-found screens, so <html lang>, <head> and
@@ -41,6 +49,11 @@ function RootDocument({children}: {children: React.ReactNode}) {
   React.useEffect(() => {
     document.documentElement.lang = validLang;
   }, [validLang]);
+  React.useEffect(() => {
+    if (hasStartedChunkRecovery) return;
+    hasStartedChunkRecovery = true;
+    startChunkRecovery();
+  }, []);
 
   return (
     <html

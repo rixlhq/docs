@@ -10,8 +10,9 @@
 #
 # In: SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT, SENTRY_ENVIRONMENT,
 #     SENTRY_URL, SENTRY_MIN_USERS, SENTRY_MAX_RATE_RATIO, TAG, OLD_TAG,
-#     SENTRY_WINDOW_MINUTES, SENTRY_ISSUES_ONLY.
-# Exit: 0 healthy, 1 roll back (reason on stdout), 2 Sentry could not answer.
+#     SENTRY_WINDOW_MINUTES, SENTRY_ISSUES_ONLY, SENTRY_ISSUE_FILTER (optional).
+# Exit: 0 healthy ("sessions=<n> issue_users=<n>" on stdout), 1 roll back
+# (reason on stdout), 2 Sentry could not answer.
 set -euo pipefail
 # Any failed query inside measure's $(...) must fail it, not yield half the numbers.
 shopt -s inherit_errexit
@@ -50,7 +51,16 @@ events() {
 measure() {
   PROJECT_ID=$(sentry "/projects/${SENTRY_ORG}/${SENTRY_PROJECT}/" | jq -r '.id')
   NEW_RELEASE=$(release_for "${TAG}")
-  OLD_RELEASE=$(release_for "${OLD_TAG}")
+  OLD_RELEASE=""
+  if [ -n "${OLD_TAG}" ]; then
+    OLD_RELEASE=$(release_for "${OLD_TAG}")
+  else
+    # An empty tag would make release_for("") match every release —
+    # startswith("") is true for all — and silently kill the rate gate by
+    # picking an arbitrary baseline. No baseline means issues-only.
+    echo "::warning::The serving version has no tag, so there is no Sentry baseline: error rates are not compared; only new issues reaching ${SENTRY_MIN_USERS} users can roll back." >&2
+    SENTRY_ISSUES_ONLY=true
+  fi
   if [ -z "${NEW_RELEASE}" ]; then
     # No release: the new version has sent Sentry nothing, so no errors either.
     echo "no Sentry release for ${TAG} yet — it has sent no events" >&2
@@ -62,7 +72,7 @@ measure() {
   issues=$(sentry "/organizations/${SENTRY_ORG}/issues/" \
     --data-urlencode "project=${PROJECT_ID}" --data-urlencode "environment=${SENTRY_ENVIRONMENT}" \
     --data-urlencode "statsPeriod=${PERIOD}" --data-urlencode "limit=100" \
-    --data-urlencode "query=firstRelease:\"${NEW_RELEASE}\"" | jq -r '[.[].id] | join(",")')
+    --data-urlencode "query=firstRelease:\"${NEW_RELEASE}\" ${SENTRY_ISSUE_FILTER:-}" | jq -r '[.[].id] | join(",")')
   if [ -n "${issues}" ]; then
     issue_users=$(events "count_unique(user)" -- "issue.id:[${issues}] release:\"${NEW_RELEASE}\"" \
       | jq -r '.data[0]["count_unique(user)"] // 0')
@@ -71,12 +81,13 @@ measure() {
   # Sessions per release and status: errored, unhandled and crashed ones hit
   # an error (abnormal is a hang, mobile only). 1m buckets: Sentry refuses
   # them past a 12h window, far beyond any soak.
-  local sessions
+  local sessions release_query="release:\"${NEW_RELEASE}\""
+  [ -n "${OLD_RELEASE}" ] && release_query="${release_query} OR release:\"${OLD_RELEASE}\""
   sessions=$(sentry "/organizations/${SENTRY_ORG}/sessions/" \
     --data-urlencode "project=${PROJECT_ID}" --data-urlencode "environment=${SENTRY_ENVIRONMENT}" \
     --data-urlencode "statsPeriod=${PERIOD}" --data-urlencode "interval=1m" \
     --data-urlencode "field=sum(session)" --data-urlencode "groupBy=release" --data-urlencode "groupBy=session.status" \
-    --data-urlencode "query=release:\"${NEW_RELEASE}\" OR release:\"${OLD_RELEASE}\"" \
+    --data-urlencode "query=${release_query}" \
     | jq '[.groups[] | {release: .by.release, status: .by["session.status"], n: .totals["sum(session)"]}]
           | group_by(.release) | map({key: .[0].release, value: {
               sessions: (map(.n) | add),
@@ -96,8 +107,14 @@ trap 'echo "Sentry could not be queried"; exit 2' ERR
 numbers=$(measure)
 trap - ERR
 echo "Sentry, last ${PERIOD}: $(jq -c . <<<"${numbers}")" >&2
+# The verdict skips the rate without a baseline; say so, since a quiet
+# window on a small app reads the same as a release that predates Sentry.
+if jq -e '.max_rate_ratio != null and .old.sessions == 0' <<<"${numbers}" >/dev/null; then
+  echo "::warning::No sessions for the old release (${OLD_TAG:-unknown}) in the last ${PERIOD}: error rates were not compared; only new issues reaching ${SENTRY_MIN_USERS} users can roll back." >&2
+fi
 verdict=$(jq -r -f "$(dirname "$0")/sentry-verdict.jq" <<<"${numbers}")
 if [ -n "${verdict}" ]; then
   echo "${verdict}"
   exit 1
 fi
+jq -r '"sessions=\(.new.sessions) issue_users=\(.new.issue_users)"' <<<"${numbers}" || true

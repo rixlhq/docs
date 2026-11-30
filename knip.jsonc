@@ -2,7 +2,9 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // Claude Code runs this hook from .agents/settings.json, and stryker.config.mjs names the
   // Vitest config as a string; Knip reads neither.
-  "entry": [".agents/hooks/*.mjs", "test/stryker.vitest.config.ts"],
+  // The rollout's shell scripts run the boot check with `node`.
+  "entry": [".agents/hooks/*.mjs", "test/stryker.vitest.config.ts", ".github/actions/cloudflare/scripts/rollout/*.cjs"],
   // The OpenSpec skills run the CLI as `vp exec openspec`; nothing imports it.
-  "ignoreDependencies": ["@fission-ai/openspec"],
+  // Workers Builds and the rollout/rollback shell scripts run wrangler.
+  "ignoreDependencies": ["@fission-ai/openspec", "wrangler"],
 }
