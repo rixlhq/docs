@@ -122,10 +122,10 @@ function footerCompanySection(lang: string, locale: Locale): FooterSection {
   return {
     title: m.footerCompany({}, {locale}),
     links: [
-      {text: "rixl.com", url: "https://www.rixl.com"},
+      {text: "rixl.com", url: "https://rixl.com"},
       {text: m.footerAbout({}, {locale}), url: `/${lang}/home/getting-started/overview`},
-      {text: m.footerBlog({}, {locale}), url: "https://www.rixl.com/blog"},
-      {text: m.footerCareers({}, {locale}), url: "https://www.rixl.com/careers"},
+      {text: m.footerBlog({}, {locale}), url: "https://rixl.com/blog"},
+      {text: m.footerCareers({}, {locale}), url: "https://rixl.com/careers"},
       {text: m.footerPrivacy({}, {locale}), url: `/${lang}/home/legal/privacy-policy`},
     ],
   };
