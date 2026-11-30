@@ -38,20 +38,23 @@ export const Route = createFileRoute("/$lang/$")({
   head: ({loaderData: _loaderData}) => {
     if (!_loaderData) return {};
     const {page} = _loaderData;
-    const appName = "Rixl";
+    const appName = "Rixl Docs";
     const imageUrl = getPageImage(page.slugs, page.locale).url;
+    const isHome = page.slugs.join("/") === "home";
+    const pageTitle = isHome ? "Rixl Developer Documentation" : page.data.title;
+    const title = isHome ? pageTitle : `${pageTitle} - ${appName}`;
 
     return {
       meta: [
-        {title: `${page.data.title} - ${appName}`},
+        {title},
         {name: "description", content: page.data.description},
         {name: "application-name", content: appName},
-        {property: "og:title", content: page.data.title},
+        {property: "og:title", content: pageTitle},
         {property: "og:description", content: page.data.description},
         {property: "og:image", content: imageUrl},
         {property: "og:site_name", content: appName},
         {name: "twitter:card", content: "summary_large_image"},
-        {name: "twitter:title", content: page.data.title},
+        {name: "twitter:title", content: pageTitle},
         {name: "twitter:description", content: page.data.description},
         {name: "twitter:image", content: imageUrl},
       ],
