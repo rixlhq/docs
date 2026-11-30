@@ -2,7 +2,7 @@ import {createMemoryHistory, createRootRoute, createRouter, RouterProvider} from
 import type {ReactNode} from "react";
 import {afterEach, describe, expect, test} from "vite-plus/test";
 import {render} from "vitest-browser-react";
-import {axeViolations, setTheme} from "../../../../test/a11y.ts";
+import {axeViolations, contrastRatio, effectiveBackground, setTheme} from "../../../../test/a11y.ts";
 import {Banner} from "../banner";
 import {Callout} from "../callout";
 import {Card} from "../card";
@@ -102,5 +102,24 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
     );
 
     expect(await axeViolations(container)).toEqual([]);
+  });
+
+  test("CodeBlock without title and floating copy button", async () => {
+    setTheme(theme);
+    const container = await renderInRouter(
+      <CodeBlock>
+        <Pre>const answer = 42;</Pre>
+      </CodeBlock>
+    );
+
+    expect(await axeViolations(container)).toEqual([]);
+
+    // The copy button is icon-only: axe's color-contrast rule only checks text,
+    // so measure WCAG 1.4.11 non-text contrast on the icon's currentColor.
+    const copyButton = container.querySelector("button") as HTMLElement;
+    const [r, g, b] = getComputedStyle(copyButton)
+      .color.match(/[\d.]+/g)!
+      .map(Number);
+    expect(contrastRatio([r, g, b], effectiveBackground(copyButton))).toBeGreaterThanOrEqual(3);
   });
 });

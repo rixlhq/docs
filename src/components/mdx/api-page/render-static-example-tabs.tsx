@@ -77,7 +77,12 @@ async function highlightRequestItems(items: RequestTabItem[], ctx: OpenApiRender
 
 function RequestTabs({items}: {items: HighlightedTabItem[]}) {
   return (
-    <Tabs variant="underline" defaultValue={items[0]?.id} className="gap-0 bg-fd-card rounded-xl border my-4 overflow-hidden">
+    <Tabs
+      variant="underline"
+      defaultValue={items[0]?.id}
+      // Upstream gap: @rixl/ui Tabs has no carded/panelled variant (border, surface bg, radius, clipped overflow).
+      className="gap-0 bg-fd-card rounded-xl border my-4 overflow-hidden"
+    >
       <CodeBlockTabsList>
         {items.map((item) => (
           <CodeBlockTabsTrigger key={item.id} value={item.id}>
@@ -90,6 +95,7 @@ function RequestTabs({items}: {items: HighlightedTabItem[]}) {
         <TabsContent
           key={item.id}
           value={item.id}
+          // Upstream gap: @rixl/ui TabsContent has no "panel-fill" variant that flattens a sole-child figure into the carded panel.
           className="p-0 bg-transparent rounded-none outline-none [&>figure:only-child]:m-0 [&>figure:only-child]:rounded-none [&>figure:only-child]:border-0 [&>figure:only-child]:shadow-none"
         >
           {item.node}

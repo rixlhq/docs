@@ -42,7 +42,7 @@ export function Heading({as, ...props}: HeadingProps) {
               variant="ghost"
               size="icon-xs"
               aria-label={m.copyAnchorLink()}
-              className="not-prose shrink-0 text-fd-muted-foreground opacity-0 transition-opacity group-hover/heading:opacity-100"
+              className="not-prose shrink-0 opacity-0 transition-opacity group-hover/heading:opacity-100"
               onClick={onCopy}
             >
               {isChecked ? <CopyCheckIcon /> : <LinkIcon />}

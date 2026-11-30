@@ -141,7 +141,7 @@ export function CodeBlock({
         <CodeBlockHeader title={title} icon={icon} Actions={Actions} copyButton={copyButton} />
       ) : (
         Actions({
-          className: "absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground",
+          className: "absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg",
           children: copyButton,
         })
       )}
@@ -159,7 +159,6 @@ export function CodeBlock({
 }
 
 function CodeBlockCopyButton({
-  className,
   containerRef,
   ...props
 }: HTMLAttributes<HTMLButtonElement> & {containerRef: RefObject<HTMLDivElement | null>}) {
@@ -182,7 +181,6 @@ function CodeBlockCopyButton({
             variant="ghost"
             size="icon-xs"
             data-checked={checked || undefined}
-            className={cn("hover:text-fd-accent-foreground data-checked:text-fd-accent-foreground", className)}
             {...props}
             aria-label={checked ? m.copiedText() : m.copyText()}
             onClick={onClick}
@@ -204,6 +202,7 @@ export function CodeBlockTabs({ref, ...props}: ComponentPropsWithRef<typeof Tabs
       variant="underline"
       ref={mergeRefs(containerRef, ref)}
       {...props}
+      // Upstream gap: @rixl/ui Tabs has no carded/panelled variant (border, surface bg, radius).
       className={cn("gap-0 bg-fd-card rounded-xl border", !nested && "my-4", props.className)}
     >
       <TabsContext.Provider value={useMemo(() => ({containerRef, nested}), [nested])}>{props.children}</TabsContext.Provider>
@@ -212,6 +211,7 @@ export function CodeBlockTabs({ref, ...props}: ComponentPropsWithRef<typeof Tabs
 }
 
 export function CodeBlockTabsList(props: ComponentPropsWithRef<typeof TabsList>) {
+  // Upstream gap: carded/panelled Tabs would carry this padding; stock TabsList has none.
   return <TabsList {...props} className={cn("px-2", props.className)} />;
 }
 
