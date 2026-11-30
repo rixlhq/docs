@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@fission-ai/openspec": "1.2.0",
-    "@inlang/cli": "^3.7.0",
+    "@inlang/cli": "^3.7.1",
     "@inlang/paraglide-js": "^3.2.2",
     "@sentry/vite-plugin": "11.17.0",
     "@stryker-mutator/api": "^10.1.1",
