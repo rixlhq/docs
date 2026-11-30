@@ -2,7 +2,7 @@
 @import "@rixl/ui/preset.css";
 /* Tailwind ignores gitignored paths when scanning for candidates, so the
    design-system utilities that never appear literally in our own files
-   (e.g. `size-8` behind `size="icon-sm"`) would silently go missing and
+   (e.g. `size-8` behind `size="sm" shape="square"`) would silently go missing and
    icon-only buttons would collapse to their icon size. Scan the library
    sources explicitly. */
 @source "../../node_modules/@rixl/ui/src";

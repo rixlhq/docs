@@ -22,10 +22,11 @@ function BannerCloseButton({onClose}: {onClose: () => void}) {
     <Button
       type="button"
       variant="ghost"
-      size="icon-sm"
+      size="sm"
+      shape="square"
       aria-label={m.closeBanner()}
       onClick={onClose}
-      className="absolute inset-e-2 top-1/2 -translate-y-1/2 text-fd-muted-foreground/50"
+      className="absolute inset-e-2 top-1/2 -translate-y-1/2"
     >
       <X />
     </Button>

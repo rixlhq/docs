@@ -8,6 +8,10 @@
  *
  * Rendered inside our custom `footer.component` slot on `<DocsPage>`, so
  * the fumadocs default Footer is fully replaced.
+ *
+ * Upstream gap: @rixl/ui `pagination` is a numbered page pager, not a
+ * prev/next link-card navigation, so these link-cards stay local until
+ * rixl-ui ships an equivalent.
  */
 import Link from "fumadocs-core/link";
 import {usePathname} from "fumadocs-core/framework";

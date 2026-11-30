@@ -22,7 +22,8 @@ export function SearchTrigger({hideIfDisabled, size: _size, color: _color, varia
     <Button
       type="button"
       variant="ghost"
-      size="icon-sm"
+      size="sm"
+      shape="square"
       data-search=""
       aria-label={m.openSearch()}
       className={className}
@@ -41,9 +42,10 @@ export function FullSearchTrigger({hideIfDisabled, ...props}: FullSearchTriggerP
   const {enabled, hotKey, setOpenSearch} = useSearchContext();
   if (hideIfDisabled && !enabled) return null;
   const {className, onClick, ...buttonProps} = props;
-  // Plain button, like the upstream fumadocs trigger: this is navbar
-  // chrome with its own metrics, not a design-system button. Wrapping
-  // Button here only produced overrides for height, padding and type.
+  // Upstream gap: @rixl/ui has no navbar search-trigger variant/slot —
+  // this keeps the upstream fumadocs trigger metrics as navbar chrome
+  // (not a design-system Button; wrapping it only produced overrides
+  // for height, padding and type).
   return (
     <button
       type="button"

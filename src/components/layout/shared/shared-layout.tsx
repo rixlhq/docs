@@ -108,9 +108,10 @@ function MobileSidebarTrigger() {
       className={cn(
         buttonVariants({
           variant: "ghost",
-          size: "icon-sm",
+          size: "sm",
+          shape: "square",
         }),
-        "p-2 md:hidden"
+        "md:hidden"
       )}
     >
       <Menu className="size-5" />

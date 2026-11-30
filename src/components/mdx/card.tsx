@@ -5,6 +5,9 @@ import {Icon, type IconName} from "@/components/mdx/icon";
 import {type BrandTheme, getBrandTheme} from "@/components/mdx/card-brand-themes";
 import {cn} from "cn";
 
+// Upstream gap: @rixl/ui `card` is a plain surface; it has no MDX promo-card
+// composition (icon badge, brand themes, arrow/CTA link affordances), so this
+// stays local until rixl-ui ships an equivalent.
 type ArrowType = boolean | "true" | "false";
 
 type Props = Omit<HTMLAttributes<HTMLElement>, "title"> & {

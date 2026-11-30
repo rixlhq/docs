@@ -26,13 +26,13 @@ interface CrumbItemProps {
 function CrumbItem({name, url, isLast, isFirst}: CrumbItemProps) {
   return (
     <BreadcrumbItem className={isLast ? "min-w-0" : "shrink-0"}>
-      {!isFirst && <BreadcrumbSeparator className="text-fd-muted-foreground/60" />}
+      {!isFirst && <BreadcrumbSeparator />}
       {url && !isLast ? (
-        <BreadcrumbLink render={<Link href={url} />} className="whitespace-nowrap hover:text-fd-foreground">
+        <BreadcrumbLink render={<Link href={url} />} className="whitespace-nowrap">
           {name}
         </BreadcrumbLink>
       ) : (
-        <BreadcrumbPage className={isLast ? "truncate font-medium" : "whitespace-nowrap"}>{name}</BreadcrumbPage>
+        <BreadcrumbPage className={isLast ? "truncate" : "whitespace-nowrap"}>{name}</BreadcrumbPage>
       )}
     </BreadcrumbItem>
   );
@@ -95,8 +95,8 @@ export function DocsBreadcrumb({includeRoot = false, includePage = true, classNa
   if (crumbs.length <= 1) return null;
 
   return (
-    <Breadcrumb className={cn("min-w-0 pb-2 text-xs font-medium", className)}>
-      <BreadcrumbList className="text-xs">
+    <Breadcrumb className={cn("min-w-0 pb-2", className)}>
+      <BreadcrumbList>
         {crumbs.map((item, i) => (
           <CrumbItem key={i} name={item.name} url={item.url} isLast={i === crumbs.length - 1} isFirst={i === 0} />
         ))}

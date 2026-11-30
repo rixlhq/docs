@@ -5,7 +5,7 @@ description: "React 19 design system and accessible UI component library."
 
 import {Callout} from "@/snippets";
 
-`@rixl/ui` is the official design system for Rixl applications. Built for React 19 and Tailwind CSS v4, it provides accessible, customizable UI components built on top of Radix UI primitives.
+`@rixl/ui` is the official design system for Rixl applications. Built for React 19 and Tailwind CSS v4, it provides accessible, customizable UI components built on top of Base UI primitives.
 
 ## Installation
 
@@ -41,9 +41,7 @@ export function UserActions() {
       <Badge variant="secondary">Pro Plan</Badge>
 
       <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="default">Manage Subscription</Button>
-        </DialogTrigger>
+        <DialogTrigger render={<Button variant="primary">Manage Subscription</Button>} />
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Subscription Settings</DialogTitle>

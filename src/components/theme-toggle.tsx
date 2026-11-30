@@ -1,6 +1,6 @@
 "use client";
 import {Laptop, Moon, Sun} from "lucide-react";
-import {useTheme} from "next-themes";
+import {useTheme} from "fumadocs-ui/provider/base";
 import {type HTMLAttributes, useSyncExternalStore} from "react";
 import {m} from "@/paraglide/messages";
 import {Button} from "@rixl/ui/button";
@@ -42,7 +42,8 @@ export function ThemeToggle({
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size="base"
+      shape="square"
       className={className}
       aria-label={m.toggleTheme()}
       onClick={() => setTheme(nextTheme())}
