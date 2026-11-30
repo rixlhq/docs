@@ -2,9 +2,15 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rixl-docs",
   "compatibility_date": "2026-03-01",
+  // Runs only on asset misses (no run_worker_first): a missing hashed file
+  // gets an uncached 404 instead of the cached 404 page. The flag sends
+  // navigation misses here too, where the Worker hands them back to assets.
+  "main": "src/worker/index.ts",
+  "compatibility_flags": ["assets_navigation_has_no_effect"],
   "preview_urls": true,
   "previews": {},
   "assets": {
+    "binding": "ASSETS",
     "directory": "./dist/client",
     "not_found_handling": "404-page",
   },

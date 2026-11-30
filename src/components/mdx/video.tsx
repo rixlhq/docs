@@ -2,9 +2,10 @@
 
 import {lazy, Suspense, type ReactElement} from "react";
 import type {VideoProps} from "@rixl/media-react";
+import {reloadOnMissingModule} from "@/lib/chunk-recovery";
 import {m} from "@/paraglide/messages";
 
-const RixlVideo = lazy(() => import("@rixl/media-react/video").then((mod) => ({default: mod.Video})));
+const RixlVideo = lazy(reloadOnMissingModule(() => import("@rixl/media-react/video").then((mod) => ({default: mod.Video}))));
 
 export function Video(props: VideoProps): ReactElement {
   return (

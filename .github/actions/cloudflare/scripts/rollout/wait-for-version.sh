@@ -9,14 +9,16 @@ set -euo pipefail
 deadline=$(( $(date +%s) + WAIT_MINUTES * 60 ))
 NEW_VERSION_ID=""
 while [ "$(date +%s)" -lt "${deadline}" ]; do
-  NEW_VERSION_ID=$(wrangler versions list --name "${WORKER}" --json \
-    | jq -r --arg t "${TAG}" '[.[] | select(.annotations["workers/tag"] == $t)] | last | .id // empty')
+  # A single API blip costs a retry, not the run — failures yield "" and the
+  # loop keeps polling inside its window.
+  NEW_VERSION_ID=$(wrangler versions list --name "${WORKER}" --json 2>/dev/null \
+    | jq -r --arg t "${TAG}" '[.[] | select(.annotations["workers/tag"] == $t)] | last | .id // empty' 2>/dev/null || true)
   [ -n "${NEW_VERSION_ID}" ] && break
   if [ "${DRY_RUN}" = "true" ]; then
     # A dry run should be runnable before cf:upload exists — plan
     # against the newest uploaded version instead of waiting.
-    NEW_VERSION_ID=$(wrangler versions list --name "${WORKER}" --json \
-      | jq -r 'last | .id // empty')
+    NEW_VERSION_ID=$(wrangler versions list --name "${WORKER}" --json 2>/dev/null \
+      | jq -r 'last | .id // empty' 2>/dev/null || true)
     if [ -n "${NEW_VERSION_ID}" ]; then
       echo "No version tagged ${TAG}; dry run will plan against the latest version (${NEW_VERSION_ID})."
     fi

@@ -12,7 +12,7 @@ on:
         type: boolean
         default: true
       version-tag:
-        description: "Version tag to roll out (default: the pushed commit's 12-char sha)"
+        description: "Commit sha to roll out, 12 characters or more (default: the commit CI built); the version tag is its first 12"
         required: false
         type: string
 
@@ -31,16 +31,22 @@ jobs:
     timeout-minutes: 60
     env:
       WORKER: rixl-docs
+      # Precondition for any partial step: version affinity (a zone Transform
+      # Rule setting Cloudflare-Workers-Version-Key to ip.src on every custom
+      # domain), so one visitor's requests all reach the same version.
       RAMP: "10,50,100"
       WATCH_MINUTES: 5
       FINAL_WATCH_MINUTES: 15
       SMOKE_URLS: "https://developers.rixl.com/en/home,https://developers.rixl.com/en/sdk/media-react,https://developers.rixl.com/en/api/analytics/dashboards/get-analytics-v1-dashboard"
       SMOKE_PREVIEW_SUBDOMAIN: "rixl-d8a.workers.dev"
+      # Headless Chromium per check: a page whose scripts all answer 200 can
+      # still fail to start, which only a browser sees.
+      BOOT_CHECK_URLS: "https://developers.rixl.com/en/home,https://developers.rixl.com/en/sdk/media-react"
+      BOOT_CHECK_READY: 'window.__appBooted === true && document.querySelector("main h1") !== null'
+      # Proves the page came from the new version, not a fallback to the old.
+      BOOT_CHECK_BUILD_ID: "globalThis.SENTRY_RELEASE && globalThis.SENTRY_RELEASE.id"
       WAIT_MINUTES: 5
       DRY_RUN: ${{ inputs.dry_run || false }}
-      ACCEPTANCE_COMMAND: ""
-      ACCEPTANCE_RESULTS_PATH: ""
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
       SENTRY_ORG: ${{ vars.SENTRY_ORG }}
@@ -48,7 +54,11 @@ jobs:
       SENTRY_ENVIRONMENT: production
       SENTRY_MIN_USERS: 3
       SENTRY_MAX_RATE_RATIO: 2
-      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      # Boot-failure reports are kept out of the verdict until their normal
+      # rate is known.
+      SENTRY_ISSUE_FILTER: "!boot_failure:true"
+    # The tokens are set only on the steps that call Cloudflare or Sentry, so
+    # the npm and Playwright installs never run with them in scope.
     steps:
       - name: Check out the rollout scripts
         uses: actions/checkout@v7
@@ -58,6 +68,19 @@ jobs:
 
       - name: Install Wrangler
         run: npm install -g wrangler@^4.135.0
+
+      - name: Install headless Chromium
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          npm install -g playwright@1.65.1
+          playwright install --with-deps --only-shell chromium
+          echo "NODE_PATH=$(npm root -g)" >> "${GITHUB_ENV}"
+
+      - name: Self-test the boot check
+        if: ${{ inputs.dry_run != true }}
+        uses: ./.github/actions/cloudflare
+        with:
+          script: rollout/boot-selftest
 
       - name: Resolve version tag
         env:
@@ -69,16 +92,22 @@ jobs:
 
       - name: Check the Sentry gate's access
         if: ${{ inputs.dry_run != true }}
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         uses: ./.github/actions/cloudflare
         with:
           script: rollout/check-sentry
 
       - name: Wait for the tagged version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         uses: ./.github/actions/cloudflare
         with:
           script: rollout/wait-for-version
 
       - name: Read current deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         uses: ./.github/actions/cloudflare
         with:
           script: rollout/read-deployment
@@ -90,6 +119,19 @@ jobs:
 
       - name: Roll out
         if: ${{ inputs.dry_run != true }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         uses: ./.github/actions/cloudflare
         with:
           script: rollout/run
+
+      # A cancelled or timed-out run leaves its last split serving; this puts
+      # the old version back, unless the Rollback workflow changed it since.
+      - name: Restore traffic if the run was cut short
+        if: ${{ cancelled() || failure() }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        uses: ./.github/actions/cloudflare
+        with:
+          script: rollout/restore-on-abort

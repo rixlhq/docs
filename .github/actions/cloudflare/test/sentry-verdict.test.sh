@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests scripts/rollout/sentry-verdict.jq: when Sentry's numbers roll a
-# release back. Run: vp run test:actions
+# release back. Run: mise run test
 set -euo pipefail
 
 JQ="$(dirname "$0")/../scripts/rollout/sentry-verdict.jq"
@@ -33,6 +33,8 @@ expect "same rate as the old one (backend outage hits both)" no 0 20 100 180 900
 expect "errors on the new one only, in enough sessions" yes 0 3 100 0 900
 expect "errors on the new one only, in too few sessions" no 0 2 100 0 900
 expect "no sessions on the new one yet" no 0 3 0 0 900
+expect "old release sent no sessions (its first Sentry release): no baseline, rate not compared" no 0 3 100 0 0
+expect "old release sent no sessions: a new issue reaching 3 users still counts" yes 3 3 100 0 0
 expect "at 100%: a high rate alone does not count" no 0 30 900 0 0 null
 expect "at 100%: a new issue reaching 3 users" yes 3 3 900 0 0 null
 
