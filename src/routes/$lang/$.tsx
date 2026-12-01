@@ -39,7 +39,7 @@ export const Route = createFileRoute("/$lang/$")({
   head: ({loaderData: _loaderData}) => {
     if (!_loaderData) return {};
     const {page} = _loaderData;
-    const imageUrl = getPageImage(page.slugs, page.locale).url;
+    const imageUrl = new URL(getPageImage(page.slugs, page.locale).url, getBaseUrl()).toString();
     const {title, socialTitle, description} = getPageMeta({...page.data, slugs: page.slugs, operation: page.operation});
 
     return {

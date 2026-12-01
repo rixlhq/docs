@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:rixl.com:api:rixl-http-api",
+      "displayName": "Rixl HTTP API",
+      "type": "application/vnd.oai.openapi",
+      "url": "https://raw.githubusercontent.com/rixlhq/openapi/main/openapi.yaml",
+      "description": "OpenAPI specification of the Rixl HTTP API for uploading, processing and delivering video and images. Reference pages: https://developers.rixl.com/llms.txt",
+      "representativeQueries": [
+        "upload a video to Rixl",
+        "list videos in a Rixl project",
+        "create a Rixl video feed",
+        "get a Rixl image by id"
+      ],
+      "tags": ["video", "images", "media", "api"]
+    }
+  ]
+}

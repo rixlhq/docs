@@ -10,11 +10,14 @@
 
 import { Route as rootRouteImport } from "./routes/__root"
 import { Route as IndexRouteImport } from "./routes/index"
+import { Route as LlmsFullDottxtRouteImport } from "./routes/llms-full[.]txt"
+import { Route as LlmsDottxtRouteImport } from "./routes/llms[.]txt"
 import { Route as RobotsDottxtRouteImport } from "./routes/robots[.]txt"
 import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml"
 import { Route as LangIndexRouteImport } from "./routes/$lang/index"
 import { Route as LangSplatRouteImport } from "./routes/$lang/$"
 import { Route as LangLlmsFullDottxtRouteImport } from "./routes/$lang/llms-full[.]txt"
+import { Route as LangLlmsDottxtRouteImport } from "./routes/$lang/llms[.]txt"
 import { Route as LangChar123Char125DotmdRouteImport } from "./routes/$lang/{$}[.]md"
 import { Route as LangApiIndexRouteImport } from "./routes/$lang/api/index"
 import { Route as LangOgSplatRouteImport } from "./routes/$lang/og/$"
@@ -23,6 +26,16 @@ import { Route as ApiSearchLocaleRouteImport } from "./routes/api/search.$locale
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsFullDottxtRoute = LlmsFullDottxtRouteImport.update({
+  id: "/llms-full.txt",
+  path: "/llms-full.txt",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: "/llms.txt",
+  path: "/llms.txt",
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -50,6 +63,11 @@ const LangLlmsFullDottxtRoute = LangLlmsFullDottxtRouteImport.update({
   path: "/$lang/llms-full.txt",
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangLlmsDottxtRoute = LangLlmsDottxtRouteImport.update({
+  id: "/$lang/llms.txt",
+  path: "/$lang/llms.txt",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LangChar123Char125DotmdRoute = LangChar123Char125DotmdRouteImport.update({
   id: "/$lang/{$}.md",
   path: "/$lang/{$}.md",
@@ -73,10 +91,13 @@ const ApiSearchLocaleRoute = ApiSearchLocaleRouteImport.update({
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
+  "/llms-full.txt": typeof LlmsFullDottxtRoute
+  "/llms.txt": typeof LlmsDottxtRoute
   "/robots.txt": typeof RobotsDottxtRoute
   "/sitemap.xml": typeof SitemapDotxmlRoute
   "/$lang/$": typeof LangSplatRoute
   "/$lang/llms-full.txt": typeof LangLlmsFullDottxtRoute
+  "/$lang/llms.txt": typeof LangLlmsDottxtRoute
   "/$lang/{$}.md": typeof LangChar123Char125DotmdRoute
   "/$lang/": typeof LangIndexRoute
   "/$lang/og/$": typeof LangOgSplatRoute
@@ -85,10 +106,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
+  "/llms-full.txt": typeof LlmsFullDottxtRoute
+  "/llms.txt": typeof LlmsDottxtRoute
   "/robots.txt": typeof RobotsDottxtRoute
   "/sitemap.xml": typeof SitemapDotxmlRoute
   "/$lang/$": typeof LangSplatRoute
   "/$lang/llms-full.txt": typeof LangLlmsFullDottxtRoute
+  "/$lang/llms.txt": typeof LangLlmsDottxtRoute
   "/$lang/{$}.md": typeof LangChar123Char125DotmdRoute
   "/$lang": typeof LangIndexRoute
   "/$lang/og/$": typeof LangOgSplatRoute
@@ -98,10 +122,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
+  "/llms-full.txt": typeof LlmsFullDottxtRoute
+  "/llms.txt": typeof LlmsDottxtRoute
   "/robots.txt": typeof RobotsDottxtRoute
   "/sitemap.xml": typeof SitemapDotxmlRoute
   "/$lang/$": typeof LangSplatRoute
   "/$lang/llms-full.txt": typeof LangLlmsFullDottxtRoute
+  "/$lang/llms.txt": typeof LangLlmsDottxtRoute
   "/$lang/{$}.md": typeof LangChar123Char125DotmdRoute
   "/$lang/": typeof LangIndexRoute
   "/$lang/og/$": typeof LangOgSplatRoute
@@ -112,10 +139,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | "/"
+    | "/llms-full.txt"
+    | "/llms.txt"
     | "/robots.txt"
     | "/sitemap.xml"
     | "/$lang/$"
     | "/$lang/llms-full.txt"
+    | "/$lang/llms.txt"
     | "/$lang/{$}.md"
     | "/$lang/"
     | "/$lang/og/$"
@@ -124,10 +154,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | "/"
+    | "/llms-full.txt"
+    | "/llms.txt"
     | "/robots.txt"
     | "/sitemap.xml"
     | "/$lang/$"
     | "/$lang/llms-full.txt"
+    | "/$lang/llms.txt"
     | "/$lang/{$}.md"
     | "/$lang"
     | "/$lang/og/$"
@@ -136,10 +169,13 @@ export interface FileRouteTypes {
   id:
     | "__root__"
     | "/"
+    | "/llms-full.txt"
+    | "/llms.txt"
     | "/robots.txt"
     | "/sitemap.xml"
     | "/$lang/$"
     | "/$lang/llms-full.txt"
+    | "/$lang/llms.txt"
     | "/$lang/{$}.md"
     | "/$lang/"
     | "/$lang/og/$"
@@ -149,10 +185,13 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   LangSplatRoute: typeof LangSplatRoute
   LangLlmsFullDottxtRoute: typeof LangLlmsFullDottxtRoute
+  LangLlmsDottxtRoute: typeof LangLlmsDottxtRoute
   LangChar123Char125DotmdRoute: typeof LangChar123Char125DotmdRoute
   LangIndexRoute: typeof LangIndexRoute
   LangOgSplatRoute: typeof LangOgSplatRoute
@@ -167,6 +206,20 @@ declare module "@tanstack/react-router" {
       path: "/"
       fullPath: "/"
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/llms-full.txt": {
+      id: "/llms-full.txt"
+      path: "/llms-full.txt"
+      fullPath: "/llms-full.txt"
+      preLoaderRoute: typeof LlmsFullDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/llms.txt": {
+      id: "/llms.txt"
+      path: "/llms.txt"
+      fullPath: "/llms.txt"
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/robots.txt": {
@@ -204,6 +257,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof LangLlmsFullDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/$lang/llms.txt": {
+      id: "/$lang/llms.txt"
+      path: "/$lang/llms.txt"
+      fullPath: "/$lang/llms.txt"
+      preLoaderRoute: typeof LangLlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/$lang/{$}.md": {
       id: "/$lang/{$}.md"
       path: "/$lang/{$}.md"
@@ -237,10 +297,13 @@ declare module "@tanstack/react-router" {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  LlmsFullDottxtRoute: LlmsFullDottxtRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   LangSplatRoute: LangSplatRoute,
   LangLlmsFullDottxtRoute: LangLlmsFullDottxtRoute,
+  LangLlmsDottxtRoute: LangLlmsDottxtRoute,
   LangChar123Char125DotmdRoute: LangChar123Char125DotmdRoute,
   LangIndexRoute: LangIndexRoute,
   LangOgSplatRoute: LangOgSplatRoute,

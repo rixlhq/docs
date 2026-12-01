@@ -21,6 +21,7 @@ import {
 const docsPrerenderPages = await collectDocsPrerenderPages({
   contentDir: path.resolve(import.meta.dirname, "content"),
   supportedLanguages: i18n.languages,
+  defaultLanguage: i18n.defaultLanguage,
 });
 const clientOutputDir = path.resolve(import.meta.dirname, "dist/client");
 const ogPrerenderPages = createOgPrerenderPages({
@@ -29,7 +30,7 @@ const ogPrerenderPages = createOgPrerenderPages({
 });
 const staticDocsPages = toStaticPages(docsPrerenderPages.docs);
 const staticMarkdownPages = toStaticPages(docsPrerenderPages.markdown);
-const staticLLMSPages = toStaticPages(docsPrerenderPages.llmsFull);
+const staticLLMSPages = toStaticPages(docsPrerenderPages.llms);
 const redirectPages = createRedirectPrerenderPages({
   paths: ["/", ...i18n.languages.map((lang) => `/${lang}/api`)],
   outputDir: clientOutputDir,

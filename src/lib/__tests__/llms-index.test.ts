@@ -1,0 +1,68 @@
+import {describe, expect, it} from "vite-plus/test";
+import fc from "fast-check";
+import {renderLlmsIndex, type LlmsIndexPage} from "@/lib/llms-index";
+
+const baseUrl = new URL("https://developers.rixl.com");
+
+const pages: LlmsIndexPage[] = [
+  {url: "/en/sdk/media-react", slugs: ["sdk", "media-react"], title: "React", description: "Player for React."},
+  {url: "/en/home/getting-started", slugs: ["home", "getting-started"], title: "Getting started"},
+  {url: "/en/api/videos/list", slugs: ["api", "videos", "list"], title: "List videos", description: "  "},
+];
+
+function render(input: LlmsIndexPage[] = pages) {
+  return renderLlmsIndex({lang: "en", pages: input, baseUrl});
+}
+
+describe("renderLlmsIndex", () => {
+  it("starts with an H1, as the llms.txt format requires", () => {
+    expect(render().split("\n")[0]).toBe("# Rixl Developer Documentation");
+  });
+
+  it("links each page to its absolute Markdown URL with its description", () => {
+    expect(render()).toContain("- [React](https://developers.rixl.com/en/sdk/media-react.md): Player for React.");
+  });
+
+  it("leaves the description off a page without one", () => {
+    expect(render()).toContain("- [Getting started](https://developers.rixl.com/en/home/getting-started.md)\n");
+  });
+
+  it("treats a blank description as none", () => {
+    expect(render()).toContain("- [List videos](https://developers.rixl.com/en/api/videos/list.md)\n");
+  });
+
+  it("keeps a multi-line description on its list line", () => {
+    const text = render([{url: "/en/home/a", slugs: ["home", "a"], title: "A", description: "First line.\n  Second line."}]);
+    expect(text).toContain("- [A](https://developers.rixl.com/en/home/a.md): First line. Second line.\n");
+  });
+
+  it("orders sections as guides, SDKs, then the API reference", () => {
+    const text = render();
+    const order = ["## Guides", "## SDKs", "## API reference"].map((heading) => text.indexOf(heading));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("omits a section with no pages", () => {
+    expect(render([pages[0]!])).not.toContain("## Guides");
+  });
+
+  it("points at the full text for the same language", () => {
+    expect(renderLlmsIndex({lang: "fr", pages, baseUrl})).toContain("https://developers.rixl.com/fr/llms-full.txt");
+  });
+
+  it("[property] lists every page in a known section exactly once", () => {
+    const section = fc.constantFrom("home", "sdk", "api");
+    const page = fc.record({
+      section,
+      leaf: fc.stringMatching(/^[a-z][a-z0-9-]{0,20}$/u),
+      title: fc.stringMatching(/^[A-Za-z][A-Za-z ]{0,20}$/u),
+    });
+    fc.assert(
+      fc.property(fc.uniqueArray(page, {selector: (p) => `${p.section}/${p.leaf}`}), (generated) => {
+        const input = generated.map((p) => ({url: `/en/${p.section}/${p.leaf}`, slugs: [p.section, p.leaf], title: p.title}));
+        const text = render(input);
+        return input.every((p) => text.split(`(https://developers.rixl.com${p.url}.md)`).length === 2);
+      })
+    );
+  });
+});
