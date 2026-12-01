@@ -49,7 +49,14 @@ async function readDates(cwd: string) {
     "--name-only",
   ]);
   const dates = parseLog(log, root);
-  return (file: string) => dates.get(path.resolve(cwd, file));
+  // The log also lists deleted paths, which would date a new, uncommitted file at such a path; only files in HEAD get a date.
+  const tracked = new Set(
+    (await git(cwd, ["ls-tree", "-r", "-z", "--full-tree", "--name-only", "HEAD"])).split("\0").map((file) => path.join(root, file))
+  );
+  return (file: string) => {
+    const absolute = path.resolve(cwd, file);
+    return tracked.has(absolute) ? dates.get(absolute) : undefined;
+  };
 }
 
 /** Looks up when a committed file last changed, by its absolute path or its path relative to `cwd`. */

@@ -115,6 +115,25 @@ describe("gitLastModified", () => {
     expect((await gitLastModified(dir))(path.join(dir, "content/en/new.mdx"))).toBeUndefined();
   });
 
+  it("has no date for an uncommitted file at a path a commit deleted", async () => {
+    await commitFile("content/en/b.mdx", "2026-02-01T00:00:00Z");
+    git(dir, ["rm", "-q", "content/en/b.mdx"], "2026-03-01T00:00:00Z");
+    git(dir, ["commit", "-q", "-m", "delete b"], "2026-03-01T00:00:00Z");
+    await fs.writeFile(path.join(dir, "content/en/b.mdx"), "");
+
+    expect((await gitLastModified(dir))(path.join(dir, "content/en/b.mdx"))).toBeUndefined();
+  });
+
+  it("dates a renamed file by the rename, and the old path not at all", async () => {
+    await commitFile("content/en/b.mdx", "2026-02-01T00:00:00Z");
+    git(dir, ["mv", "content/en/b.mdx", "content/en/c.mdx"], "2026-03-01T00:00:00Z");
+    git(dir, ["commit", "-q", "-m", "rename b"], "2026-03-01T00:00:00Z");
+
+    const lastModified = await gitLastModified(dir);
+
+    expect([lastModified("content/en/c.mdx"), lastModified("content/en/b.mdx")]).toEqual([new Date("2026-03-01T00:00:00Z"), undefined]);
+  });
+
   it("refuses a shallow clone", async () => {
     await commitFile("content/en/b.mdx", "2026-02-01T00:00:00Z");
     const clone = path.join(dir, "shallow");
