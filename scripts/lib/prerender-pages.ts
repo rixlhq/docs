@@ -3,14 +3,15 @@ import path from "node:path";
 import {openapiSource} from "fumadocs-openapi/server";
 import {openapi} from "../../src/lib/openapi.server.ts";
 import {openApiPagesOptions} from "../../src/lib/openapi-pages.ts";
-import {localeSitemapPath} from "../../src/lib/sitemap-xml.ts";
+import {localeSitemapPath, sitemapLanguages} from "../../src/lib/sitemap-xml.ts";
+
+const SITEMAP_INDEX_PATH = "/sitemap.xml";
 
 export interface DocsPrerenderPages {
   docs: string[];
   markdown: string[];
   og: string[];
   llms: string[];
-  sitemaps: string[];
 }
 
 interface CollectDocsPrerenderPagesOptions {
@@ -35,7 +36,6 @@ export async function collectDocsPrerenderPages({
     markdown: sort(markdownPages),
     og: sort(ogPages),
     llms: sort(llmsPages),
-    sitemaps: sort(new Set([...langs].map(localeSitemapPath))),
   };
 }
 
@@ -161,6 +161,17 @@ async function collectOpenApiPages(docsPages: Set<string>, langs: Set<string>, s
 
 export function toStaticPages(paths: string[]) {
   return paths.map((pagePath) => ({path: pagePath}));
+}
+
+/**
+ * The sitemap index and every sitemap it lists, with retries off so a failure fails the build:
+ * the prerender never re-runs a retried page (its `seen` set skips the re-queue), so it drops the error.
+ */
+export function createSitemapPrerenderPages() {
+  return [SITEMAP_INDEX_PATH, ...sitemapLanguages.map(localeSitemapPath)].map((pagePath) => ({
+    path: pagePath,
+    prerender: {retryCount: 0},
+  }));
 }
 
 interface CreateOgPrerenderPagesOptions {

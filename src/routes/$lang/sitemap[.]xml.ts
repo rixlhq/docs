@@ -1,15 +1,18 @@
 import {createFileRoute, notFound} from "@tanstack/react-router";
 import {getBaseUrl} from "@/lib/base-url";
-import {i18n} from "@/lib/i18n";
-import {buildLocaleSitemap, xmlResponse} from "@/lib/sitemap-xml";
+import {buildLocaleSitemap, datePages, sitemapLanguages, xmlResponse} from "@/lib/sitemap-xml";
 
 export const Route = createFileRoute("/$lang/sitemap.xml")({
   server: {
     handlers: {
       GET: async ({params}) => {
-        if (!(i18n.languages as readonly string[]).includes(params.lang)) throw notFound();
-        const {source} = await import("@/lib/source.server");
-        const pages = source.getPages(params.lang).map((page) => ({lang: params.lang, slugs: page.slugs}));
+        if (!sitemapLanguages.includes(params.lang)) throw notFound();
+        const [{source}, {pageLastModified}] = await Promise.all([import("@/lib/source.server"), import("@/lib/git-last-modified.server")]);
+        const pages = await datePages({
+          pages: source.getPages(params.lang),
+          lang: params.lang,
+          lastModified: await pageLastModified(process.cwd()),
+        });
         return xmlResponse(buildLocaleSitemap({pages, lang: params.lang, baseUrl: getBaseUrl()}));
       },
     },

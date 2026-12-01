@@ -1,5 +1,6 @@
 import {describe, expect, it} from "vite-plus/test";
-import {buildLocaleSitemap, buildSitemapIndex, sitemapPriority} from "@/lib/sitemap-xml";
+import {i18n} from "@/lib/i18n";
+import {buildLocaleSitemap, buildSitemapIndex, datePages, localeSitemapPath, sitemapLanguages, sitemapPriority} from "@/lib/sitemap-xml";
 
 const baseUrl = new URL("https://developers.rixl.com");
 const pages = [
@@ -36,10 +37,75 @@ describe("buildLocaleSitemap", () => {
       'hreflang="x-default" href="https://developers.rixl.com/en/home/billing/overview"'
     );
   });
+
+  it("dates a page that has a last-modified date", () => {
+    const dated = [{lang: "en", slugs: ["home"], lastModified: new Date("2026-11-30T20:47:38Z")}];
+
+    // The sitemaps.org schema puts lastmod right after loc.
+    expect(buildLocaleSitemap({pages: dated, lang: "en", baseUrl})).toMatch(/<\/loc>\s*<lastmod>2026-11-30T20:47:38\.000Z<\/lastmod>/u);
+  });
+
+  it("leaves out lastmod for a page without one", () => {
+    expect(buildLocaleSitemap({pages, lang: "en", baseUrl})).not.toContain("<lastmod>");
+  });
+});
+
+describe("sitemapLanguages", () => {
+  it("is every configured language, the default first", () => {
+    expect({first: sitemapLanguages[0], all: [...sitemapLanguages].sort()}).toEqual({
+      first: i18n.defaultLanguage,
+      all: [...i18n.languages].sort(),
+    });
+  });
 });
 
 describe("buildSitemapIndex", () => {
-  it("lists the default language's sitemap first", () => {
-    expect(locs(buildSitemapIndex(baseUrl))[0]).toBe("https://developers.rixl.com/en/sitemap.xml");
+  it("lists one sitemap per sitemap language, in order", () => {
+    expect(locs(buildSitemapIndex(baseUrl))).toEqual(sitemapLanguages.map((lang) => new URL(localeSitemapPath(lang), baseUrl).toString()));
+  });
+
+  it("gives its entries no lastmod", () => {
+    expect(buildSitemapIndex(baseUrl)).not.toContain("<lastmod>");
+  });
+});
+
+describe("datePages", () => {
+  const date = new Date("2026-02-01T00:00:00Z");
+  const dates = new Map([["content/en/home.mdx", date]]);
+  const lastModified = async (file: string) => dates.get(file);
+
+  it("dates content pages by their file and leaves generated pages undated", async () => {
+    const pages = [
+      {slugs: ["home"], absolutePath: "content/en/home.mdx", data: {type: "docs"}},
+      {slugs: ["new"], absolutePath: "content/en/new.mdx", data: {type: "docs"}},
+      {slugs: ["api", "list"], data: {type: "api"}},
+    ];
+
+    expect(await datePages({pages, lang: "en", lastModified})).toEqual([
+      {lang: "en", slugs: ["home"], lastModified: date},
+      {lang: "en", slugs: ["new"], lastModified: undefined},
+      {lang: "en", slugs: ["api", "list"], lastModified: undefined},
+    ]);
+  });
+
+  it("fails on a content page without a file path", async () => {
+    const pages = [{slugs: ["home"], data: {type: "docs"}}];
+
+    await expect(datePages({pages, lang: "en", lastModified})).rejects.toThrow(/\/en\/home has no file path/u);
+  });
+
+  it("dates a page by its file whatever its source key", async () => {
+    const pages = [{slugs: ["home"], absolutePath: "content/en/home.mdx", data: {type: "content"}}];
+
+    expect(await datePages({pages, lang: "en", lastModified})).toEqual([{lang: "en", slugs: ["home"], lastModified: date}]);
+  });
+
+  it("fails when no page gets a date", async () => {
+    const pages = [
+      {slugs: ["new"], absolutePath: "content/en/new.mdx", data: {type: "docs"}},
+      {slugs: ["api", "list"], data: {type: "api"}},
+    ];
+
+    await expect(datePages({pages, lang: "en", lastModified})).rejects.toThrow(/No page got a sitemap date/u);
   });
 });

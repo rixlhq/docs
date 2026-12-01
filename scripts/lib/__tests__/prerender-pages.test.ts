@@ -2,7 +2,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vite-plus/test";
-import {collectDocsPrerenderPages, createOgPrerenderPages, createRedirectPrerenderPages, toStaticPages} from "../prerender-pages";
+import {
+  collectDocsPrerenderPages,
+  createOgPrerenderPages,
+  createRedirectPrerenderPages,
+  createSitemapPrerenderPages,
+  toStaticPages,
+} from "../prerender-pages";
+import {localeSitemapPath, sitemapLanguages} from "../../../src/lib/sitemap-xml.ts";
 
 // The real loader reads or fetches the OpenAPI spec; these tests only need the pages it yields.
 vi.mock("../../../src/lib/openapi.server.ts", () => ({openapi: {}}));
@@ -32,7 +39,7 @@ afterEach(async () => {
 });
 
 describe("collectDocsPrerenderPages", () => {
-  it("lists every doc and API page with its markdown, OG image, llms and sitemap routes", async () => {
+  it("lists every doc and API page with its markdown, OG image, and llms routes", async () => {
     await file("en/home/index.mdx");
     await file("en/home/guide.md");
     await file("en/home/meta.json");
@@ -46,7 +53,6 @@ describe("collectDocsPrerenderPages", () => {
       markdown: ["/en/api/videos/get-videos.md", "/en/home.md", "/en/home/guide.md"],
       og: ["/en/og/api/videos/get-videos/image.png", "/en/og/home/guide/image.png", "/en/og/home/image.png"],
       llms: ["/en/llms-full.txt", "/en/llms.txt", "/llms-full.txt", "/llms.txt"],
-      sitemaps: ["/en/sitemap.xml"],
     });
   });
 });
@@ -54,6 +60,17 @@ describe("collectDocsPrerenderPages", () => {
 describe("toStaticPages", () => {
   it("wraps each path as a prerender page", () => {
     expect(toStaticPages(["/a", "/b"])).toEqual([{path: "/a"}, {path: "/b"}]);
+  });
+});
+
+describe("createSitemapPrerenderPages", () => {
+  it("lists the index and each sitemap language's sitemap with retries off, so a failure reaches failOnError", () => {
+    expect(createSitemapPrerenderPages()).toEqual(
+      ["/sitemap.xml", ...sitemapLanguages.map(localeSitemapPath)].map((pagePath) => ({
+        path: pagePath,
+        prerender: {retryCount: 0},
+      }))
+    );
   });
 });
 

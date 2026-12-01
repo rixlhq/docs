@@ -15,6 +15,7 @@ import {
   collectDocsPrerenderPages,
   createOgPrerenderPages,
   createRedirectPrerenderPages,
+  createSitemapPrerenderPages,
   toStaticPages,
 } from "./scripts/lib/prerender-pages.ts";
 
@@ -40,11 +41,11 @@ function buildPrerenderPages() {
     ...redirectPages,
     {path: "/api/search/en"},
     {path: "/robots.txt"},
-    {path: "/sitemap.xml"},
     ...staticDocsPages,
     ...staticMarkdownPages,
     ...ogPrerenderPages,
-    ...toStaticPages([...docsPrerenderPages.sitemaps, ...docsPrerenderPages.llms]),
+    ...createSitemapPrerenderPages(),
+    ...toStaticPages(docsPrerenderPages.llms),
   ];
 }
 
