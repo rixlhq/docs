@@ -1,6 +1,6 @@
 import {createFileRoute} from "@tanstack/react-router";
 
-export const Route = createFileRoute("/$lang/og/$")({
+export const Route = createFileRoute("/{-$lang}/og/$")({
   server: {
     handlers: {
       GET: async (ctx) => {

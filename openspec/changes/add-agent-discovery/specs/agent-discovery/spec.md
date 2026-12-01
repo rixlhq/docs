@@ -2,7 +2,7 @@
 
 ### Requirement: The site serves an llms.txt index per language and at the root
 
-The site SHALL serve `/{lang}/llms.txt` for every language with pages, and `/llms.txt` with the default language's index. The index SHALL start with an H1, follow it with a blockquote summary, and list every page that has a Markdown version as a link to its absolute `.md` URL, with the page description when it has one, under the sections Guides, SDKs and API reference in that order. A section with no pages SHALL be left out.
+The site SHALL serve `/llms.txt` with the default language's index and `/{lang}/llms.txt` for every other language with pages. The index SHALL start with an H1, follow it with a blockquote summary, and list every page that has a Markdown version as a link to its absolute `.md` URL, with the page description when it has one, under the sections Guides, SDKs and API reference in that order. A section with no pages SHALL be left out.
 
 #### Scenario: An agent reads the root index
 
@@ -16,7 +16,7 @@ The site SHALL serve `/{lang}/llms.txt` for every language with pages, and `/llm
 
 ### Requirement: The site serves the full text at the root
 
-The site SHALL serve `/llms-full.txt` with the same body as `/{defaultLanguage}/llms-full.txt`.
+The site SHALL serve `/llms-full.txt` with the default language's full text; other languages serve theirs at `/{lang}/llms-full.txt`.
 
 #### Scenario: An agent asks for the full text without a language
 

@@ -16,7 +16,7 @@
  * on mixed builds again (workers.dev cannot have the rule).
  *
  * Everything else the binding answers keeps the configured
- * not_found_handling (the 404 page for an unknown page like /en/nope).
+ * not_found_handling (the 404 page for an unknown page like /nope).
  */
 
 import {fetchMarkdownTwin, isNegotiable, varyOnAccept} from "./markdown";

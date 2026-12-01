@@ -16,6 +16,7 @@ import {
   createOgPrerenderPages,
   createRedirectPrerenderPages,
   createSitemapPrerenderPages,
+  legacyPrefixRedirects,
   toStaticPages,
 } from "./scripts/lib/prerender-pages.ts";
 
@@ -29,7 +30,8 @@ const ogPrerenderPages = createOgPrerenderPages({ogPaths: docsPrerenderPages.og,
 const staticDocsPages = toStaticPages(docsPrerenderPages.docs);
 const staticMarkdownPages = toStaticPages(docsPrerenderPages.markdown);
 const redirectPages = createRedirectPrerenderPages({
-  paths: ["/", ...i18n.languages.map((lang) => `/${lang}/api`)],
+  paths: docsPrerenderPages.redirects,
+  permanentRedirects: legacyPrefixRedirects(i18n.defaultLanguage),
   outputDir: clientOutputDir,
   languages: i18n.languages,
 });
@@ -61,9 +63,8 @@ function paraglide() {
   return paraglideVitePlugin({
     project: "./project.inlang",
     outdir: "./src/paraglide",
-    // `url` first: the `$lang` route segment is the source of truth for a docs
-    // page. The rest are fallbacks for non-localized entry points, cheapest
-    // lookup first (memory, then cookie).
+    // `url` first: a docs URL's language prefix (none for English) is the source
+    // of truth; the rest are fallbacks, cheapest lookup first (memory, cookie).
     strategy: ["url", "globalVariable", "cookie", "baseLocale"],
   });
 }
@@ -253,7 +254,7 @@ export default defineConfig({
         // small CI containers; retry transient failures instead of dying.
         retryCount: 3,
         retryDelay: 2000,
-        // Emit "/en/home/platform.html", not ".../platform/index.html": with
+        // Emit "/home/platform.html", not ".../platform/index.html": with
         // index files Cloudflare 307s every page to a trailing-slash URL, the
         // client then renders a different pathname than the prerender did, and
         // the hydration mismatch re-renders the whole document (black flash,

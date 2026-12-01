@@ -1,18 +1,19 @@
 import "@tanstack/react-start/server-only";
 import {generateOGImage} from "@/lib/og.server";
+import {routeLanguage} from "@/lib/locale-path";
 import {source} from "@/lib/source.server";
 import {notFound} from "@tanstack/react-router";
 import {LogoWideWhite} from "@/components/icons";
 import {createElement} from "react";
 
-export const ogImageHandler = async ({params, request}: {params: {lang: string; _splat?: string}; request: Request}) => {
+export const ogImageHandler = async ({params, request}: {params: {lang?: string; _splat?: string}; request: Request}) => {
   const splat = params._splat || "";
   const segments = splat.split("/");
   if (segments[segments.length - 1] === "image.png") {
     segments.pop();
   }
 
-  const page = source.getPage(segments, params.lang);
+  const page = source.getPage(segments, routeLanguage(params.lang));
 
   if (!page) {
     throw notFound();

@@ -11,10 +11,10 @@ function crumbs(slugs: string[], pageTitle = "Page") {
 function pageGraph(overrides: Partial<Parameters<typeof buildDocPageStructuredData>[0]> = {}) {
   return buildDocPageStructuredData(
     {
-      url: "https://developers.rixl.com/en/home/billing/overview",
+      url: "https://developers.rixl.com/home/billing/overview",
       title: "Billing Overview",
       description: "Plans and invoices.",
-      imageUrl: "https://developers.rixl.com/en/og/home/billing/overview/image.png",
+      imageUrl: "https://developers.rixl.com/og/home/billing/overview/image.png",
       lang: "en",
       isApiReference: false,
       breadcrumbs: crumbs(["home", "billing", "overview"], "Billing Overview"),
@@ -39,14 +39,14 @@ describe("buildSiteStructuredData", () => {
 describe("buildDocBreadcrumbs", () => {
   it("lists each ancestor page, then the page under its readable title", () => {
     expect(crumbs(["home", "billing", "overview"], "Billing Overview")).toEqual([
-      {name: "Home", url: "https://developers.rixl.com/en/home"},
-      {name: "Billing", url: "https://developers.rixl.com/en/home/billing"},
-      {name: "Billing Overview", url: "https://developers.rixl.com/en/home/billing/overview"},
+      {name: "Home", url: "https://developers.rixl.com/home"},
+      {name: "Billing", url: "https://developers.rixl.com/home/billing"},
+      {name: "Billing Overview", url: "https://developers.rixl.com/home/billing/overview"},
     ]);
   });
 
   it("leaves out an ancestor folder that has no page", () => {
-    expect(crumbs(["api", "videos", "list"]).map((crumb) => crumb.url)).toEqual(["https://developers.rixl.com/en/api/videos/list"]);
+    expect(crumbs(["api", "videos", "list"]).map((crumb) => crumb.url)).toEqual(["https://developers.rixl.com/api/videos/list"]);
   });
 });
 

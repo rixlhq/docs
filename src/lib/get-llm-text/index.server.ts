@@ -59,9 +59,8 @@ async function renderOpenApiFallbackByUrl(page: LLMPage) {
 
   const map = await getOpenApiFallbackIndex();
   const url = page.url.replace(/\/+$/u, "");
-  const localizedUrl = url.startsWith("/api/") ? `/en${url}` : url;
   const deLocalizedUrl = url.replace(/^\/[a-z]{2}(?=\/api\/)/u, "");
-  const fallbackData = map.get(url) ?? map.get(localizedUrl) ?? map.get(deLocalizedUrl);
+  const fallbackData = map.get(url) ?? map.get(deLocalizedUrl);
   if (!fallbackData || typeof fallbackData.getOpenAPIPageProps !== "function" || typeof fallbackData.getSchema !== "function") return;
 
   return renderOpenApiMarkdown({

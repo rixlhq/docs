@@ -4,8 +4,8 @@ Lighthouse's Agentic Browsing audits failed on developers.rixl.com: `/llms.txt` 
 
 ## What Changes
 
-- `/llms.txt` and `/{lang}/llms.txt`: a Markdown index (H1, summary, one link per page to its `.md` file, grouped as guides, SDKs and API reference).
-- `/llms-full.txt` serves the default language's full text, like `/{lang}/llms-full.txt`.
+- `/llms.txt` (default language) and `/{lang}/llms.txt` (other languages): a Markdown index (H1, summary, one link per page to its `.md` file, grouped as guides, SDKs and API reference).
+- `/llms-full.txt` serves the default language's full text; other languages serve theirs at `/{lang}/llms-full.txt`.
 - `/.well-known/ard.json`: an ARD v0.91 manifest listing the Rixl HTTP API's OpenAPI specification.
 - `og:image` and `twitter:image` become absolute URLs.
 
@@ -26,6 +26,6 @@ None.
 
 ## Acceptance
 
-- `/llms.txt` and `/en/llms.txt` start with `# ` and every link resolves to a built `.md` file.
+- `/llms.txt` starts with `# ` and every link resolves to a built `.md` file.
 - `/.well-known/ard.json` validates against the ARD `ArdManifest` schema.
 - A page's `og:image` starts with `https://developers.rixl.com/`.

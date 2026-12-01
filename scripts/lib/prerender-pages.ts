@@ -3,6 +3,8 @@ import path from "node:path";
 import {openapiSource} from "fumadocs-openapi/server";
 import {openapi} from "../../src/lib/openapi.server.ts";
 import {openApiPagesOptions} from "../../src/lib/openapi-pages.ts";
+import {getPageImage} from "../../src/lib/images.ts";
+import {docsPagePath, localizePath} from "../../src/lib/locale-path.ts";
 import {localeSitemapPath, sitemapLanguages} from "../../src/lib/sitemap-xml.ts";
 
 const SITEMAP_INDEX_PATH = "/sitemap.xml";
@@ -12,12 +14,19 @@ export interface DocsPrerenderPages {
   markdown: string[];
   og: string[];
   llms: string[];
+  /** Routes that only redirect: the site root and each language's API index. */
+  redirects: string[];
 }
 
 interface CollectDocsPrerenderPagesOptions {
   contentDir: string;
   supportedLanguages: readonly string[];
   defaultLanguage: string;
+}
+
+interface DocsPage {
+  lang: string;
+  slugs: string[];
 }
 
 export async function collectDocsPrerenderPages({
@@ -30,18 +39,19 @@ export async function collectDocsPrerenderPages({
   await collectOpenApiPages(docsPages, langs, supportedLanguageSet);
   addFallbackPages(docsPages, langs, defaultLanguage);
   const {ogPages, markdownPages} = buildDerivedPages(docsPages);
-  const llmsPages = buildLlmsPages(langs, defaultLanguage);
+  const llmsPages = buildLlmsPages(langs);
   const sort = (value: Set<string>) => Array.from(value).sort((a, b) => a.localeCompare(b));
   return {
-    docs: sort(docsPages),
+    docs: sort(new Set(docsPages.keys())),
     markdown: sort(markdownPages),
     og: sort(ogPages),
     llms: sort(llmsPages),
+    redirects: sort(new Set([...langs].flatMap((lang) => [localizePath(lang, "/"), localizePath(lang, "/api")]))),
   };
 }
 
 async function collectDocsFromContentDir(contentDir: string, supportedLanguageSet: Set<string>) {
-  const docsPages = new Set<string>();
+  const docsPages = new Map<string, DocsPage>();
   const langs = new Set<string>();
 
   await walkDocs({
@@ -59,7 +69,7 @@ type WalkDocsOptions = {
   dir: string;
   contentDir: string;
   supportedLanguageSet: Set<string>;
-  docsPages: Set<string>;
+  docsPages: Map<string, DocsPage>;
   langs: Set<string>;
 };
 
@@ -79,7 +89,7 @@ async function walkDocs({dir, contentDir, supportedLanguageSet, docsPages, langs
     if (!routeInfo) continue;
 
     langs.add(routeInfo.lang);
-    docsPages.add(`/${routeInfo.lang}/${routeInfo.routeSegments.join("/")}`);
+    addDocsPage(docsPages, {lang: routeInfo.lang, slugs: routeInfo.routeSegments});
   }
 }
 
@@ -114,44 +124,41 @@ function getDocRouteInfo({
   return {lang, routeSegments};
 }
 
+function addDocsPage(docsPages: Map<string, DocsPage>, page: DocsPage) {
+  docsPages.set(docsPagePath(page.lang, page.slugs), page);
+}
+
 /** A language's navigation links every default-language page it has no translation of; Fumadocs serves those in English. */
-function addFallbackPages(docsPages: Set<string>, langs: Set<string>, defaultLanguage: string) {
-  const defaultPrefix = `/${defaultLanguage}/`;
-  const defaultPages = [...docsPages].filter((pagePath) => pagePath.startsWith(defaultPrefix));
+function addFallbackPages(docsPages: Map<string, DocsPage>, langs: Set<string>, defaultLanguage: string) {
+  const defaultPages = [...docsPages.values()].filter((page) => page.lang === defaultLanguage);
   for (const lang of langs) {
     if (lang === defaultLanguage) continue;
-    for (const pagePath of defaultPages) docsPages.add(`/${lang}/${pagePath.slice(defaultPrefix.length)}`);
+    for (const {slugs} of defaultPages) addDocsPage(docsPages, {lang, slugs});
   }
 }
 
-function buildDerivedPages(docsPages: Set<string>) {
+function buildDerivedPages(docsPages: Map<string, DocsPage>) {
   const ogPages = new Set<string>();
   const markdownPages = new Set<string>();
 
-  for (const pagePath of docsPages) {
-    const [, lang, ...slugSegments] = pagePath.split("/");
-    if (!lang || slugSegments.length === 0) continue;
-    ogPages.add(`/${lang}/og/${slugSegments.join("/")}/image.png`);
+  for (const [pagePath, page] of docsPages) {
+    ogPages.add(getPageImage(page.slugs, page.lang).url);
     markdownPages.add(`${pagePath}.md`);
   }
 
   return {ogPages, markdownPages};
 }
 
-function buildLlmsPages(langs: Set<string>, defaultLanguage: string) {
+function buildLlmsPages(langs: Set<string>) {
   const llmsPages = new Set<string>();
   for (const lang of langs) {
-    llmsPages.add(`/${lang}/llms.txt`);
-    llmsPages.add(`/${lang}/llms-full.txt`);
-  }
-  if (langs.has(defaultLanguage)) {
-    llmsPages.add("/llms.txt");
-    llmsPages.add("/llms-full.txt");
+    llmsPages.add(localizePath(lang, "/llms.txt"));
+    llmsPages.add(localizePath(lang, "/llms-full.txt"));
   }
   return llmsPages;
 }
 
-async function collectOpenApiPages(docsPages: Set<string>, langs: Set<string>, supportedLanguageSet: Set<string>) {
+async function collectOpenApiPages(docsPages: Map<string, DocsPage>, langs: Set<string>, supportedLanguageSet: Set<string>) {
   // Build once, then localize to every supported language path.
   const openApiPages = await openapiSource(openapi, {
     ...openApiPagesOptions,
@@ -160,12 +167,14 @@ async function collectOpenApiPages(docsPages: Set<string>, langs: Set<string>, s
 
   for (const file of openApiPages.files) {
     if (file.type !== "page") continue;
-    const noExt = file.path.replace(/\.(mdx|md)$/u, "");
+    const slugs = file.path
+      .replace(/\.(mdx|md)$/u, "")
+      .split("/")
+      .slice(1);
 
     for (const language of supportedLanguageSet) {
-      const localized = noExt.replace(/^__lang__/u, language);
       langs.add(language);
-      docsPages.add(`/${localized}`);
+      addDocsPage(docsPages, {lang: language, slugs});
     }
   }
 }
@@ -209,8 +218,23 @@ export function createOgPrerenderPages({ogPaths, outputDir}: CreateOgPrerenderPa
 
 interface CreateRedirectPrerenderPagesOptions {
   paths: string[];
+  /** `[from, to]` rules written first, so they win over the prerendered ones. */
+  permanentRedirects: [string, string][];
   outputDir: string;
   languages: readonly string[];
+}
+
+/**
+ * English pages lived under `/en/` before they moved to unprefixed URLs, and
+ * rixl.com, the dashboard and search engines still link there. The sitemap
+ * rule wins over `/en/*` only above it: `createRedirectPrerenderPages` puts splats last.
+ */
+export function legacyPrefixRedirects(lang: string): [string, string][] {
+  return [
+    [`/${lang}/sitemap.xml`, localeSitemapPath(lang)],
+    [`/${lang}`, "/"],
+    [`/${lang}/*`, "/:splat"],
+  ];
 }
 
 /**
@@ -218,11 +242,13 @@ interface CreateRedirectPrerenderPagesOptions {
  * target page's HTML under the redirecting path. That HTML can never hydrate
  * (the client matches the redirect route, not the page), so React re-renders
  * the whole document. Replace it with a real HTTP redirect in `_redirects`,
- * reading the target from the canonical link of the page it landed on.
+ * reading the target from the canonical link of the page it landed on. The
+ * trailing-slash form gets the same rule: no HTML file is left to answer it.
  */
-export function createRedirectPrerenderPages({paths, outputDir, languages}: CreateRedirectPrerenderPagesOptions) {
+export function createRedirectPrerenderPages({paths, permanentRedirects, outputDir, languages}: CreateRedirectPrerenderPagesOptions) {
   const rules = new Map<string, string>();
   const languageSet = new Set(languages);
+  const permanentLines = permanentRedirects.map(([from, to]) => `${from} ${to} 301`);
 
   return paths.map((pagePath) => ({
     path: pagePath,
@@ -231,19 +257,23 @@ export function createRedirectPrerenderPages({paths, outputDir, languages}: Crea
       onSuccess: async ({page, html}: {page: {path: string}; html: string}) => {
         const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
         if (!canonical) throw new Error(`Redirect page ${page.path} has no canonical target`);
-        rules.set(page.path, keepLanguage(page.path, new URL(canonical).pathname, languageSet));
+        const target = keepLanguage(page.path, new URL(canonical).pathname, languageSet);
+        rules.set(page.path, target);
+        if (page.path !== "/") rules.set(`${page.path}/`, target);
         await fs.rm(path.join(outputDir, page.path === "/" ? "index.html" : `${page.path.slice(1)}.html`));
-        const lines = [...rules].sort(([a], [b]) => a.localeCompare(b)).map(([from, to]) => `${from} ${to} 307`);
+        const temporaryLines = [...rules].sort(([a], [b]) => a.localeCompare(b)).map(([from, to]) => `${from} ${to} 307`);
+        // Splats last: an exact rule below a splat loses to it.
+        const lines = [...permanentLines, ...temporaryLines].sort((a, b) => Number(a.includes("*")) - Number(b.includes("*")));
         await fs.writeFile(path.join(outputDir, "_redirects"), `${lines.join("\n")}\n`);
       },
     },
   }));
 }
 
-/** A fallback page's canonical names the default language; a redirect stays in the language it came from. */
+/** A fallback page's canonical is its unprefixed English URL; a redirect from a translation stays in that language. */
 function keepLanguage(from: string, target: string, languages: Set<string>) {
   const [, fromLang] = from.split("/");
-  const [, targetLang, ...rest] = target.split("/");
-  if (!fromLang || !targetLang || !languages.has(fromLang) || !languages.has(targetLang)) return target;
-  return `/${[fromLang, ...rest].join("/")}`;
+  if (!fromLang || !languages.has(fromLang)) return target;
+  const [, targetLang] = target.split("/");
+  return targetLang === fromLang ? target : `/${fromLang}${target}`;
 }

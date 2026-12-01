@@ -46,7 +46,7 @@ Every commit gets its Level 3 procedure ("Working rules for every agent", rule 2
 ## Repository Structure
 
 - `src/routes/` - TanStack Router file routes
-  - `$lang/` - localized doc pages
+  - `{-$lang}/` - doc pages: English unprefixed, translations under `/<lang>/`
   - `api/` - search and OG image routes
   - `sitemap[.]xml.ts`, `robots[.]txt.ts` - SEO
 - `src/components/` - layout, `mdx/` (MDX components, incl. the API page), `ui/`

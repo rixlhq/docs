@@ -1,3 +1,4 @@
+import {docsPagePath} from "@/lib/locale-path";
 import {SITE_NAME} from "@/lib/page-meta";
 
 const MAIN_SITE_URL = "https://rixl.com";
@@ -63,7 +64,7 @@ export function buildDocBreadcrumbs({
   pageTitle: string;
   getTitle: (slugs: string[]) => string | undefined;
 }): DocCrumb[] {
-  const crumbUrl = (prefix: string[]) => new URL(`/${lang}/${prefix.join("/")}`, baseUrl).toString();
+  const crumbUrl = (prefix: string[]) => new URL(docsPagePath(lang, prefix), baseUrl).toString();
   const ancestors = slugs.slice(0, -1).flatMap((_, index) => {
     const prefix = slugs.slice(0, index + 1);
     const title = getTitle(prefix);

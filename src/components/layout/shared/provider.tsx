@@ -4,6 +4,7 @@ import {RootProvider} from "fumadocs-ui/provider/base";
 import type {ReactNode} from "react";
 import {lazy} from "react";
 import {i18n} from "@/lib/i18n.ts";
+import {localizePath, stripLanguagePrefix} from "@/lib/locale-path";
 import {reloadOnMissingModule} from "@/lib/chunk-recovery";
 
 const SearchDialog = lazy(reloadOnMissingModule(() => import("@/components/search")));
@@ -24,11 +25,10 @@ export function Provider({children, lang}: {children: ReactNode; lang?: string})
       theme={{attribute: ["class", "data-theme"]}}
       i18n={{
         ...provider(lang),
-        // Swap the leading locale segment via client-side history push so
-        // switching languages re-renders without a full page reload.
+        // Move to the same page in the other language via client-side history
+        // push so switching languages re-renders without a full page reload.
         onLocaleChange: (locale) => {
-          const {href} = router.state.location;
-          router.history.push(href.replace(/^\/[^/?#]+/, `/${locale}`));
+          router.history.push(localizePath(locale, stripLanguagePrefix(router.state.location.href)));
         },
       }}
       search={{SearchDialog}}

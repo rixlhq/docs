@@ -26,7 +26,7 @@ The message is for humans and is not stable. Branch on the HTTP status code.
 | `403`  | The credential is valid but may not access this resource                                 | No                                 |
 | `404`  | The resource or route does not exist                                                     | No                                 |
 | `409`  | Conflict. With `Retry-After`: an idempotent request with the same key is still in flight | Only when `Retry-After` is present |
-| `429`  | Too many requests (see [Rate Limits](/en/home/developer/rate-limits))                    | Only when `Retry-After` is present |
+| `429`  | Too many requests (see [Rate Limits](/home/developer/rate-limits))                       | Only when `Retry-After` is present |
 | `500`  | Internal error                                                                           | No                                 |
 | `501`  | Not implemented                                                                          | No                                 |
 | `502`  | Unexpected upstream failure, or an edge proxy could not reach the API                    | Yes, for idempotent requests       |
@@ -76,7 +76,7 @@ async function fetchWithRetry(input: string, init: RequestInit = {}): Promise<Re
 }
 ```
 
-For more throttling guidance, see [Rate Limits](/en/home/developer/rate-limits).
+For more throttling guidance, see [Rate Limits](/home/developer/rate-limits).
 
 <Callout type="error" title="Never retry a plain POST">
   Retrying a `POST` without an `Idempotency-Key` can create the resource twice, for example a second upload. Send a key, or don't retry.
@@ -119,8 +119,8 @@ Send an `X-Request-Id` header (1–128 visible ASCII characters) with each reque
 
 ## Related
 
-- [Rate Limits](/en/home/developer/rate-limits)
-- [Versioning and Deprecation](/en/home/developer/versioning)
-- [Pagination](/en/home/developer/pagination)
-- [API Keys](/en/home/developer/api-keys)
-- [API Reference](/en/api)
+- [Rate Limits](/home/developer/rate-limits)
+- [Versioning and Deprecation](/home/developer/versioning)
+- [Pagination](/home/developer/pagination)
+- [API Keys](/home/developer/api-keys)
+- [API Reference](/api)

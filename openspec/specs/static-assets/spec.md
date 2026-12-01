@@ -26,5 +26,5 @@ A request for a file under `/static/` or `/assets/` that the serving version doe
 
 #### Scenario: An unknown page
 
-- **WHEN** a browser requests `/en/nope`
+- **WHEN** a browser requests `/nope`
 - **THEN** the response is the site's 404 page

@@ -8,12 +8,12 @@ Which per-language sitemaps `/sitemap.xml` lists, and the `<lastmod>` date each 
 
 ### Requirement: The index lists exactly the sitemaps the build emits
 
-`/sitemap.xml` SHALL list one `/<lang>/sitemap.xml` per configured language (`i18n.languages`), the default language first, and the build SHALL prerender exactly those sitemaps. A listed sitemap that fails to render SHALL fail the build.
+`/sitemap.xml` SHALL list one sitemap per configured language (`i18n.languages`): `/sitemap-en.xml` for the default language, first, and `/<lang>/sitemap.xml` for each other language, and the build SHALL prerender exactly those sitemaps. A listed sitemap that fails to render SHALL fail the build.
 
 #### Scenario: One configured language
 
 - **WHEN** `i18n.languages` is `["en"]` and the site is built
-- **THEN** `dist/client/sitemap.xml` lists only `/en/sitemap.xml`, and `dist/client/en/sitemap.xml` exists
+- **THEN** `dist/client/sitemap.xml` lists only `/sitemap-en.xml`, and `dist/client/sitemap-en.xml` exists
 
 #### Scenario: A language that is not configured
 
@@ -27,12 +27,12 @@ Each sitemap URL whose page comes from a file under `content/` SHALL carry `<las
 #### Scenario: A page whose included file changed
 
 - **WHEN** `content/en/home/legal/privacy-policy.mdx` includes `includes/privacy-contact-cards.mdx`, which includes `company-info.mdx`, and only `company-info.mdx` changes
-- **THEN** `/en/home/legal/privacy-policy` has `<lastmod>` on the date of that change
+- **THEN** `/home/legal/privacy-policy` has `<lastmod>` on the date of that change
 
 #### Scenario: A page changed by a merged pull request
 
 - **WHEN** a pull request authored on day 1 changes `content/en/home/index.mdx` and is merged into `main` on day 5, and `main` is built
-- **THEN** `/en/home` has `<lastmod>` on day 5, the merge date
+- **THEN** `/home` has `<lastmod>` on day 5, the merge date
 
 #### Scenario: A page not yet committed
 
@@ -46,7 +46,7 @@ Rendering a sitemap SHALL fail when a page from `content/` has no file path, or 
 #### Scenario: A lookup that dates nothing
 
 - **WHEN** the page paths don't match the paths git reports, so no page gets a date
-- **THEN** rendering `/en/sitemap.xml` fails and the build fails, instead of shipping a sitemap without dates
+- **THEN** rendering `/sitemap-en.xml` fails and the build fails, instead of shipping a sitemap without dates
 
 #### Scenario: A new language whose pages aren't committed yet
 
@@ -59,8 +59,8 @@ API reference URLs (generated from the OpenAPI spec, with no file in `content/`)
 
 #### Scenario: An API reference page
 
-- **WHEN** `/en/sitemap.xml` is built
-- **THEN** no `/en/api/...` URL has `<lastmod>`
+- **WHEN** `/sitemap-en.xml` is built
+- **THEN** no `/api/...` URL has `<lastmod>`
 
 ### Requirement: A shallow clone cannot build sitemap dates
 

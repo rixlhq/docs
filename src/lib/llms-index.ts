@@ -1,3 +1,5 @@
+import {localizePath} from "./locale-path.ts";
+
 export type LlmsIndexPage = {
   url: string;
   slugs: string[];
@@ -18,7 +20,7 @@ function renderLink(page: LlmsIndexPage, baseUrl: URL) {
 }
 
 export function renderLlmsIndex({lang, pages, baseUrl}: {lang: string; pages: LlmsIndexPage[]; baseUrl: URL}) {
-  const fullTextUrl = new URL(`/${lang}/llms-full.txt`, baseUrl).toString();
+  const fullTextUrl = new URL(localizePath(lang, "/llms-full.txt"), baseUrl).toString();
   const lines = [
     "# Rixl Developer Documentation",
     "",

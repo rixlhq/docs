@@ -2,11 +2,16 @@ import type {Plugin} from "vite";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {type FileObject, printErrors, validateFiles, type ScanResult} from "next-validate-link";
+import {getPageImage} from "../src/lib/images.ts";
+import {docsPagePath, localizePath} from "../src/lib/locale-path.ts";
+import {localeSitemapPath} from "../src/lib/sitemap-xml.ts";
 
 interface DocFile {
   path: string;
   content: string;
   url: string;
+  lang: string;
+  slugs: string[];
 }
 
 function normalizeHeading(value: string): string {
@@ -37,14 +42,14 @@ function extractHeadings(markdown: string): string[] {
   return headings;
 }
 
-function toURL(contentPath: string, filePath: string): string {
+function toPage(contentPath: string, filePath: string) {
   const relativePath = path.relative(contentPath, filePath).replaceAll(path.sep, "/");
   const noExt = relativePath.replace(/\.(mdx|md)$/u, "");
-  const segments = noExt.split("/").filter(Boolean);
-  if (segments.at(-1) === "index") {
-    segments.pop();
+  const [lang = "", ...slugs] = noExt.split("/").filter(Boolean);
+  if (slugs.at(-1) === "index") {
+    slugs.pop();
   }
-  return `/${segments.join("/")}`;
+  return {lang, slugs, url: docsPagePath(lang, slugs)};
 }
 
 async function walkMarkdownFiles(contentPath: string): Promise<string[]> {
@@ -75,40 +80,37 @@ async function collectDocs(root: string): Promise<DocFile[]> {
     files.map(async (filePath) => ({
       path: filePath,
       content: await fs.readFile(filePath, "utf8"),
-      url: toURL(contentPath, filePath),
+      ...toPage(contentPath, filePath),
     }))
   );
 
-  return docs.filter((doc) => doc.url !== "/");
+  return docs.filter((doc) => doc.slugs.length > 0);
 }
 
-function addPage(urls: ScanResult["urls"], url: string, hashes: string[]) {
+function addPage(urls: ScanResult["urls"], {lang, slugs}: {lang: string; slugs: string[]}, hashes: string[]) {
+  const url = docsPagePath(lang, slugs);
   urls.set(url, hashes.length > 0 ? {hashes} : {});
-  const [, lang, ...slugParts] = url.split("/");
-  if (lang && slugParts.length > 0) {
-    urls.set(`${url}.md`, {});
-    urls.set(`/${lang}/og/${slugParts.join("/")}/image.png`, {});
-  }
+  urls.set(`${url}.md`, {});
+  urls.set(getPageImage(slugs, lang).url, {});
 }
 
 function createScannedPages(docs: DocFile[], defaultLanguage: string): ScanResult {
   const urls: ScanResult["urls"] = new Map();
   const languages = new Set<string>();
-  const defaultPages: {slugs: string; hashes: string[]}[] = [];
+  const defaultPages: {slugs: string[]; hashes: string[]}[] = [];
 
   for (const doc of docs) {
-    const [, lang, ...slugParts] = doc.url.split("/");
-    if (lang) languages.add(lang);
+    languages.add(doc.lang);
     const hashes = extractHeadings(doc.content);
-    addPage(urls, doc.url, hashes);
-    if (lang === defaultLanguage && slugParts.length > 0) defaultPages.push({slugs: slugParts.join("/"), hashes});
+    addPage(urls, doc, hashes);
+    if (doc.lang === defaultLanguage) defaultPages.push({slugs: doc.slugs, hashes});
   }
 
   // The build serves every default-language page under the other languages too (collectDocsPrerenderPages).
   for (const lang of languages) {
     if (lang === defaultLanguage) continue;
     for (const {slugs, hashes} of defaultPages) {
-      if (!urls.has(`/${lang}/${slugs}`)) addPage(urls, `/${lang}/${slugs}`, hashes);
+      if (!urls.has(docsPagePath(lang, slugs))) addPage(urls, {lang, slugs}, hashes);
     }
   }
 
@@ -116,10 +118,12 @@ function createScannedPages(docs: DocFile[], defaultLanguage: string): ScanResul
   urls.set("/robots.txt", {});
   urls.set("/sitemap.xml", {});
   for (const lang of languages) {
-    urls.set(`/${lang}/llms-full.txt`, {});
+    urls.set(localizePath(lang, "/llms.txt"), {});
+    urls.set(localizePath(lang, "/llms-full.txt"), {});
+    urls.set(localeSitemapPath(lang), {});
     // Redirect routes with no content page (valid at runtime).
-    urls.set(`/${lang}/`, {});
-    urls.set(`/${lang}/api`, {});
+    urls.set(localizePath(lang, "/"), {});
+    urls.set(localizePath(lang, "/api"), {});
     urls.set(`/api/search/${lang}`, {});
   }
 

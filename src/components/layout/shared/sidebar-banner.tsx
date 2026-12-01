@@ -9,6 +9,7 @@ import {LayoutGrid} from "lucide-react";
 import {m} from "@/paraglide/messages";
 import {locales} from "@/paraglide/runtime";
 import type * as PageTree from "fumadocs-core/page-tree";
+import {localizePath, pathLanguage} from "@/lib/locale-path";
 
 type Locale = (typeof locales)[number];
 
@@ -90,20 +91,20 @@ function CategoryTitle({href, name}: CategoryTitleProps) {
 export function SidebarBanner({backUrl}: SidebarBannerProps) {
   const pathname = usePathname();
   const {root} = useTreeContext();
-  const [_, lang] = pathname.split("/");
+  const lang = pathLanguage(pathname);
 
-  const isHome = pathname === `/${lang}/home` || pathname === `/${lang}/home/` || isHomeCategory(root.name, lang);
+  const isHome = pathname === localizePath(lang, "/home") || pathname === localizePath(lang, "/home/") || isHomeCategory(root.name, lang);
 
   if (isHome) return null;
 
   const url = useMemo(() => {
-    if (root.name === "API") return `/${lang}/api`;
+    if (root.name === "API") return localizePath(lang, "/api");
     return getFirstPageUrl(root);
   }, [root, lang]);
   const categoryUrl = url ?? backUrl;
 
   const homeLabel = lang && (locales as readonly string[]).includes(lang) ? m.home({}, {locale: lang as Locale}) : m.home();
-  const homeUrl = `/${lang}/home`;
+  const homeUrl = localizePath(lang, "/home");
 
   return (
     <div data-sidebar-banner="" className="md:order-first mb-0">

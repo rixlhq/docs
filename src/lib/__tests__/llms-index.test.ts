@@ -5,9 +5,9 @@ import {renderLlmsIndex, type LlmsIndexPage} from "@/lib/llms-index";
 const baseUrl = new URL("https://developers.rixl.com");
 
 const pages: LlmsIndexPage[] = [
-  {url: "/en/sdk/media-react", slugs: ["sdk", "media-react"], title: "React", description: "Player for React."},
-  {url: "/en/home/getting-started", slugs: ["home", "getting-started"], title: "Getting started"},
-  {url: "/en/api/videos/list", slugs: ["api", "videos", "list"], title: "List videos", description: "  "},
+  {url: "/sdk/media-react", slugs: ["sdk", "media-react"], title: "React", description: "Player for React."},
+  {url: "/home/getting-started", slugs: ["home", "getting-started"], title: "Getting started"},
+  {url: "/api/videos/list", slugs: ["api", "videos", "list"], title: "List videos", description: "  "},
 ];
 
 function render(input: LlmsIndexPage[] = pages) {
@@ -20,20 +20,20 @@ describe("renderLlmsIndex", () => {
   });
 
   it("links each page to its absolute Markdown URL with its description", () => {
-    expect(render()).toContain("- [React](https://developers.rixl.com/en/sdk/media-react.md): Player for React.");
+    expect(render()).toContain("- [React](https://developers.rixl.com/sdk/media-react.md): Player for React.");
   });
 
   it("leaves the description off a page without one", () => {
-    expect(render()).toContain("- [Getting started](https://developers.rixl.com/en/home/getting-started.md)\n");
+    expect(render()).toContain("- [Getting started](https://developers.rixl.com/home/getting-started.md)\n");
   });
 
   it("treats a blank description as none", () => {
-    expect(render()).toContain("- [List videos](https://developers.rixl.com/en/api/videos/list.md)\n");
+    expect(render()).toContain("- [List videos](https://developers.rixl.com/api/videos/list.md)\n");
   });
 
   it("keeps a multi-line description on its list line", () => {
-    const text = render([{url: "/en/home/a", slugs: ["home", "a"], title: "A", description: "First line.\n  Second line."}]);
-    expect(text).toContain("- [A](https://developers.rixl.com/en/home/a.md): First line. Second line.\n");
+    const text = render([{url: "/home/a", slugs: ["home", "a"], title: "A", description: "First line.\n  Second line."}]);
+    expect(text).toContain("- [A](https://developers.rixl.com/home/a.md): First line. Second line.\n");
   });
 
   it("orders sections as guides, SDKs, then the API reference", () => {
@@ -59,10 +59,18 @@ describe("renderLlmsIndex", () => {
     });
     fc.assert(
       fc.property(fc.uniqueArray(page, {selector: (p) => `${p.section}/${p.leaf}`}), (generated) => {
-        const input = generated.map((p) => ({url: `/en/${p.section}/${p.leaf}`, slugs: [p.section, p.leaf], title: p.title}));
+        const input = generated.map((p) => ({url: `/${p.section}/${p.leaf}`, slugs: [p.section, p.leaf], title: p.title}));
         const text = render(input);
         return input.every((p) => text.split(`(https://developers.rixl.com${p.url}.md)`).length === 2);
       })
+    );
+  });
+});
+
+describe("the full-text link", () => {
+  it("is at the root for English", () => {
+    expect(renderLlmsIndex({lang: "en", pages, baseUrl})).toContain(
+      "The full text of all pages is at https://developers.rixl.com/llms-full.txt."
     );
   });
 });

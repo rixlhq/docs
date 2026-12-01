@@ -10,6 +10,7 @@ import {i18n} from "../../lib/i18n";
 import {getContentLanguage} from "../../lib/translations";
 import {APIPage} from "../../components/mdx/api-page.server";
 import type {ApiOperation} from "../../lib/page-meta";
+import {localizePath, routeLanguage} from "../../lib/locale-path";
 
 export const treeLoader = createServerFn({
   method: "GET",
@@ -77,10 +78,11 @@ export const getApiEntrySlug = createServerFn({
   .middleware([staticFunctionMiddleware])
   .handler(({data: {lang}}) => {
     const tree = source.getPageTree(lang) as Root;
-    const url = findFirstPageUrlByPrefix(tree, `/${lang}/api`);
+    const apiPrefix = localizePath(routeLanguage(lang), "/api");
+    const url = findFirstPageUrlByPrefix(tree, apiPrefix);
     if (!url) return "api";
 
-    const prefix = `/${lang}/`;
+    const prefix = apiPrefix.slice(0, -"api".length);
     return url.startsWith(prefix) ? url.slice(prefix.length) : url.replace(/^\/+/, "");
   });
 
@@ -125,15 +127,15 @@ function isOpenApiData(data: unknown): data is {
 
 function getSectionLinks(tree: Root, lang: string) {
   const fallback = {
-    home: `/${lang}/home/getting-started/overview`,
-    sdk: `/${lang}/sdk`,
-    api: `/${lang}/api`,
+    home: localizePath(lang, "/home/getting-started/overview"),
+    sdk: localizePath(lang, "/sdk"),
+    api: localizePath(lang, "/api"),
   };
 
   return {
-    home: findFirstPageUrlByPrefix(tree, `/${lang}/home`) ?? fallback.home,
-    sdk: findFirstPageUrlByPrefix(tree, `/${lang}/sdk`) ?? fallback.sdk,
-    api: findFirstPageUrlByPrefix(tree, `/${lang}/api`) ?? fallback.api,
+    home: findFirstPageUrlByPrefix(tree, localizePath(lang, "/home")) ?? fallback.home,
+    sdk: findFirstPageUrlByPrefix(tree, localizePath(lang, "/sdk")) ?? fallback.sdk,
+    api: findFirstPageUrlByPrefix(tree, localizePath(lang, "/api")) ?? fallback.api,
   };
 }
 
@@ -164,7 +166,7 @@ function markCategoryFolders(folder: Folder): Folder {
 function extractSectionTree(root: Root, lang: string, section: string | undefined): Root {
   if (!section) return root;
 
-  const prefix = `/${lang}/${section}`;
+  const prefix = localizePath(lang, `/${section}`);
   const sectionFolder = root.children.find((item): item is Folder => item.type === "folder" && hasPrefixInNode(item, prefix));
   if (!sectionFolder) return root;
 
@@ -209,7 +211,7 @@ function extractProductTree(root: Root, lang: string, slugs: string[]): ProductT
   }
 
   const product = slugs[1];
-  const sectionPrefix = `/${lang}/${section}`;
+  const sectionPrefix = localizePath(lang, `/${section}`);
   const sectionFolder = root.children.find((item): item is Folder =>
     item.type === "folder" ? hasPrefixInNode(item, sectionPrefix) : false
   );
@@ -220,7 +222,7 @@ function extractProductTree(root: Root, lang: string, slugs: string[]): ProductT
     return {tree: extractSectionTree(root, lang, section), treeKey: `${lang}:${section}`};
   }
 
-  const productPrefix = `/${lang}/${section}/${product}`;
+  const productPrefix = localizePath(lang, `/${section}/${product}`);
   const productFolder = findFolderByPrefix(sectionFolder, productPrefix);
 
   if (!productFolder) {

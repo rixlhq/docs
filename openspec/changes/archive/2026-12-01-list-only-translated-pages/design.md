@@ -21,7 +21,7 @@ The site prefixes every page with its language (`/en/...`) and sets `fallbackLan
 
 ### D2. Fallback pages get a canonical to the English page
 
-- **Chosen:** a fallback page keeps being served under `/<lang>/...` with the reader's interface language, and its `<link rel="canonical">` and JSON-LD (`url`, `inLanguage`, breadcrumbs) name the English page.
+- **Chosen:** a fallback page keeps being served under `/<lang>/...` with the reader's interface language, and its `<link rel="canonical">` and JSON-LD (`url`, `inLanguage`, breadcrumbs) name the English page, at its unprefixed URL (`/b`, layer `sitemap-i18n/unprefixed-english`).
 - **Alternatives considered:**
   - `noindex`. It lost: Google's "How to specify a canonical URL" says "We don't recommend using noindex to prevent selection of a canonical page within a single site, because it will completely block the page from Search. rel="canonical" link annotations are the preferred solution."
   - A redirect to the English page. It lost: the same page says to use redirects "only when deprecating a duplicate page", and Google's "Managing multi-regional and multilingual sites" advises against automatically redirecting users from one language version to another based on their perceived language. A German reader following the German navigation would land in the English interface.
@@ -52,7 +52,7 @@ The site prefixes every page with its language (`/en/...`) and sets `fallbackLan
 
 ### D6. A redirect route keeps the language of the path it redirects
 
-- **Chosen:** `createRedirectPrerenderPages` takes the target from the landed page's canonical link as before, then puts it back under the redirecting path's language when both start with a configured language.
+- **Chosen:** `createRedirectPrerenderPages` takes the target from the landed page's canonical link as before, then puts it back under the redirecting path's language when that path starts with a configured language and the target, an unprefixed English URL, does not start with it.
 - **Alternatives considered:**
   - Read the target from another tag (an `og:url`, a custom meta). It lost: `og:url` is defined as the canonical URL too, and a tag only for the build adds markup every page ships.
   - Have TanStack's prerender report the final URL. It lost: its `onSuccess` gets only `page` and `html` (`@tanstack/start-plugin-core` `prerender.js`).
@@ -75,7 +75,7 @@ The site prefixes every page with its language (`/en/...`) and sets `fallbackLan
 
 ### D9. The "no page got a date" check runs once across every language
 
-- **Chosen:** each `/{lang}/sitemap.xml` dates every language's translated pages with one `dateLanguagePages` call (`src/lib/sitemap-xml.ts`), which throws only when no page in any language gets a date. `datePages` is that call for one language.
+- **Chosen:** each per-language sitemap (`/sitemap-en.xml` and `/{lang}/sitemap.xml`, both through `localeSitemapResponse` in `src/lib/sitemap.server.ts`) dates every language's translated pages with one `dateLanguagePages` call (`src/lib/sitemap-xml.ts`), which throws only when no page in any language gets a date. `datePages` is that call for one language.
 - **Alternatives considered:**
   - Run the check per language, as `datePages` did. It lost: before this change a language's pages included the dated English fallbacks; with only translated pages, a new language whose first page isn't committed yet has no date, so its sitemap failed, and because every sitemap dates every language for its alternates, so did `/en/sitemap.xml` (Devin Review on rixlhq/docs#186). The sitemap change's D8 says an uncommitted page must not fail a local build.
   - Date only the requested language and pass the other languages undated for the alternates. It lost: that language's own check would still fail for a new language with only uncommitted pages.

@@ -73,7 +73,7 @@ export async function uploadPhoto(file: File) {
 
 Call this after connecting. Upload helpers accept `Blob` or `Uint8Array`, request presigned upload targets, and send the bytes to storage. Upload completion does not mean media processing has finished.
 
-Use `createImageUpload`, `createVideoUpload`, `createAudioTrackUpload`, `createSubtitleUpload`, and `createPostUpload` when you need to handle the file transfer yourself. See the [upload guide](/en/sdk/media-core/upload) for each signature.
+Use `createImageUpload`, `createVideoUpload`, `createAudioTrackUpload`, `createSubtitleUpload`, and `createPostUpload` when you need to handle the file transfer yourself. See the [upload guide](/sdk/media-core/upload) for each signature.
 
 ## Player state and actions
 
@@ -103,7 +103,7 @@ const label = formatTime(90);
 console.log(progress, label);
 ```
 
-Other exports cover buffer ranges, chapter navigation, subtitle cues, HLS quality labels, persisted preferences, and analytics payloads. See the [API guide](/en/sdk/media-core/core-api) and the declarations shipped with the package.
+Other exports cover buffer ranges, chapter navigation, subtitle cues, HLS quality labels, persisted preferences, and analytics payloads. See the [API guide](/sdk/media-core/core-api) and the declarations shipped with the package.
 
 ## Ready-made components
 
@@ -111,5 +111,5 @@ Choose [React](https://www.npmjs.com/package/@rixl/media-react), [Vue](https://w
 
 ## More Core guides
 
-- [Settings and persistence](/en/sdk/media-core/settings)
-- [TypeScript types](/en/sdk/media-core/types)
+- [Settings and persistence](/sdk/media-core/settings)
+- [TypeScript types](/sdk/media-core/types)

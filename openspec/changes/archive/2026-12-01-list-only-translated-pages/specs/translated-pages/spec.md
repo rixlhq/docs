@@ -7,7 +7,7 @@
 #### Scenario: A partly translated language
 
 - **WHEN** the content is `en/a`, `en/b` and `de/a`
-- **THEN** `/de/sitemap.xml` lists `/de/a` and not `/de/b`, and `/en/sitemap.xml` lists `/en/a` and `/en/b`
+- **THEN** `/de/sitemap.xml` lists `/de/a` and not `/de/b`, and `/sitemap-en.xml` lists `/a` and `/b`
 
 ### Requirement: Sitemap alternates name only the languages that have the page
 
@@ -16,12 +16,12 @@ Each sitemap URL SHALL carry one `hreflang` alternate per language whose content
 #### Scenario: A page with no translation
 
 - **WHEN** `en/b` has no German file
-- **THEN** the `/en/b` entry has alternates `en` and `x-default`, both `/en/b`, and no `de` alternate
+- **THEN** the `/b` entry has alternates `en` and `x-default`, both `/b`, and no `de` alternate
 
 #### Scenario: A translated page
 
 - **WHEN** both `en/a` and `de/a` exist
-- **THEN** the `/en/a` and `/de/a` entries both have alternates `en` (`/en/a`), `de` (`/de/a`) and `x-default` (`/en/a`)
+- **THEN** the `/a` and `/de/a` entries both have alternates `en` (`/a`), `de` (`/de/a`) and `x-default` (`/a`)
 
 #### Scenario: A page only one translation has
 
@@ -35,7 +35,7 @@ A page served under `/{lang}/...` with content from the fallback language SHALL 
 #### Scenario: A German URL showing the English page
 
 - **WHEN** a reader opens `/de/b` and only `en/b` exists
-- **THEN** the canonical link is `https://developers.rixl.com/en/b`, and the JSON-LD `url` is that URL with `inLanguage` `en` and breadcrumbs with the English titles
+- **THEN** the canonical link is `https://developers.rixl.com/b`, and the JSON-LD `url` is that URL with `inLanguage` `en` and breadcrumbs with the English titles
 
 #### Scenario: A translated page
 
@@ -67,9 +67,9 @@ For every language it builds, the build SHALL prerender each default-language pa
 
 ### Requirement: A redirect route stays in its language
 
-A prerendered redirect from `/{lang}/...` SHALL point at a page under the same language, even when the page it lands on is a fallback page whose canonical names the default language.
+A prerendered redirect from `/{lang}/...` SHALL point at a page under the same language, even when the page it lands on is a fallback page whose canonical is the unprefixed English URL.
 
 #### Scenario: The German API index lands on an English-only operation
 
-- **WHEN** `/de/api` lands on `/de/api/videos`, whose canonical is `/en/api/videos`
-- **THEN** `_redirects` has `/de/api /de/api/videos 307`
+- **WHEN** `/de/api` lands on `/de/api/videos`, whose canonical is the unprefixed English `/api/videos`
+- **THEN** `_redirects` has `/de/api /de/api/videos 307` and `/de/api/ /de/api/videos 307`

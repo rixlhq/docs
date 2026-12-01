@@ -41,10 +41,10 @@ describe("linkCheckPlugin", () => {
       "en/home/guide.mdx",
       [
         "# Guide",
-        "[home](/en/home) [setup](/en/home#setup) [second setup](/en/home#setup-1)",
-        "[markdown](/en/home/guide.md) [image](/en/og/home/guide/image.png)",
-        "[llms](/en/llms-full.txt) [api](/en/api) [search](/api/search/en) [sitemap](/sitemap.xml)",
-        '<Card href="/en/home" />',
+        "[home](/home) [setup](/home#setup) [second setup](/home#setup-1)",
+        "[markdown](/home/guide.md) [image](/og/home/guide/image.png)",
+        "[llms](/llms-full.txt) [api](/api) [search](/api/search/en) [sitemap](/sitemap.xml) [en sitemap](/sitemap-en.xml)",
+        '<Card href="/home" />',
       ].join("\n")
     );
 
@@ -64,16 +64,23 @@ describe("linkCheckPlugin", () => {
 
   it("ignores headings inside code blocks", async () => {
     await page("en/home/index.mdx", "# Home\n\n```md\n## Not a heading\n```\n");
-    await page("en/home/guide.mdx", "[bad](/en/home#not-a-heading)");
+    await page("en/home/guide.mdx", "[bad](/home#not-a-heading)");
 
     await expect(checkLinks()).rejects.toThrow("Broken internal links found in 1 file(s).");
   });
 
   it("fails the build on a link to a missing page or heading", async () => {
     await page("en/home/index.mdx", "# Home");
-    await page("en/home/guide.mdx", "[missing](/en/home/nope)");
-    await page("en/home/other.mdx", '<Card href="/en/home#nope" />');
+    await page("en/home/guide.mdx", "[missing](/home/nope)");
+    await page("en/home/other.mdx", '<Card href="/home#nope" />');
 
     await expect(checkLinks()).rejects.toThrow("Broken internal links found in 2 file(s).");
+  });
+
+  it("fails on a link to the old /en/ URL of a page", async () => {
+    await page("en/home/index.mdx", "# Home");
+    await page("en/home/guide.mdx", "[old](/en/home)");
+
+    await expect(checkLinks()).rejects.toThrow("Broken internal links found in 1 file(s).");
   });
 });
