@@ -96,8 +96,8 @@ interface SourcePage {
   data: {type?: string};
 }
 
-/** Dates each page that has a file; fails when a content page has no file or no page gets a date, so a broken lookup can't ship an undated sitemap. */
-export async function datePages({
+/** Dates one language's pages; see `dateLanguagePages`. */
+export function datePages({
   pages,
   lang,
   lastModified,
@@ -106,12 +106,28 @@ export async function datePages({
   lang: string;
   lastModified: (file: string) => Promise<Date | undefined>;
 }): Promise<SitemapPage[]> {
+  return dateLanguagePages({pagesByLanguage: [{lang, pages}], lastModified});
+}
+
+/**
+ * Dates each page that has a file; fails when a content page has no file, or when no page in any language gets a date,
+ * so a broken lookup can't ship an undated sitemap while a language whose pages aren't committed yet still builds.
+ */
+export async function dateLanguagePages({
+  pagesByLanguage,
+  lastModified,
+}: {
+  pagesByLanguage: Array<{lang: string; pages: SourcePage[]}>;
+  lastModified: (file: string) => Promise<Date | undefined>;
+}): Promise<SitemapPage[]> {
   const dated = await Promise.all(
-    pages.map(async ({slugs, absolutePath, data}) => {
-      if (data.type === "docs" && !absolutePath)
-        throw new Error(`Content page ${pagePath({lang, slugs})} has no file path, so it can't get a sitemap date.`);
-      return {lang, slugs, lastModified: absolutePath ? await lastModified(absolutePath) : undefined};
-    })
+    pagesByLanguage.flatMap(({lang, pages}) =>
+      pages.map(async ({slugs, absolutePath, data}) => {
+        if (data.type === "docs" && !absolutePath)
+          throw new Error(`Content page ${pagePath({lang, slugs})} has no file path, so it can't get a sitemap date.`);
+        return {lang, slugs, lastModified: absolutePath ? await lastModified(absolutePath) : undefined};
+      })
+    )
   );
   if (dated.length && !dated.some((page) => page.lastModified)) {
     throw new Error("No page got a sitemap date: the page file paths don't match git's.");

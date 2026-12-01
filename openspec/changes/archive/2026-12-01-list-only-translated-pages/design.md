@@ -73,6 +73,15 @@ The site prefixes every page with its language (`/en/...`) and sets `fallbackLan
 - **Dropped:** none.
 - **Evidence:** WCAG 2.2 SC 3.1.2 "Language of Parts" asks for the language of each passage in a different language to be programmatically determined; a cold reviewer's real build showed `<html lang="de">` on English content before this decision.
 
+### D9. The "no page got a date" check runs once across every language
+
+- **Chosen:** each `/{lang}/sitemap.xml` dates every language's translated pages with one `dateLanguagePages` call (`src/lib/sitemap-xml.ts`), which throws only when no page in any language gets a date. `datePages` is that call for one language.
+- **Alternatives considered:**
+  - Run the check per language, as `datePages` did. It lost: before this change a language's pages included the dated English fallbacks; with only translated pages, a new language whose first page isn't committed yet has no date, so its sitemap failed, and because every sitemap dates every language for its alternates, so did `/en/sitemap.xml` (Devin Review on rixlhq/docs#186). The sitemap change's D8 says an uncommitted page must not fail a local build.
+  - Date only the requested language and pass the other languages undated for the alternates. It lost: that language's own check would still fail for a new language with only uncommitted pages.
+- **Dropped:** none.
+- **Evidence:** `src/lib/__tests__/sitemap-xml.test.ts`, "passes when only another language's pages have dates" (failed with `dateLanguagePages is not a function` before the change) and "fails when no page in any language gets a date".
+
 ## Risks / Trade-offs
 
 - [Google may ignore a canonical it judges wrong] → the fallback page's main content is the English page's, the case the canonical is for; the sitemap no longer lists the fallback URL.

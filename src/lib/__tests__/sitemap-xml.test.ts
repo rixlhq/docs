@@ -1,6 +1,14 @@
 import {describe, expect, it} from "vite-plus/test";
 import {i18n} from "@/lib/i18n";
-import {buildLocaleSitemap, buildSitemapIndex, datePages, localeSitemapPath, sitemapLanguages, sitemapPriority} from "@/lib/sitemap-xml";
+import {
+  buildLocaleSitemap,
+  buildSitemapIndex,
+  dateLanguagePages,
+  datePages,
+  localeSitemapPath,
+  sitemapLanguages,
+  sitemapPriority,
+} from "@/lib/sitemap-xml";
 
 const baseUrl = new URL("https://developers.rixl.com");
 const pages = [
@@ -139,5 +147,26 @@ describe("datePages", () => {
     ];
 
     await expect(datePages({pages, lang: "en", lastModified})).rejects.toThrow(/No page got a sitemap date/u);
+  });
+
+  it("passes when only another language's pages have dates", async () => {
+    const pagesByLanguage = [
+      {lang: "en", pages: [{slugs: ["home"], absolutePath: "content/en/home.mdx", data: {type: "docs"}}]},
+      {lang: "de", pages: [{slugs: ["new"], absolutePath: "content/de/new.mdx", data: {type: "docs"}}]},
+    ];
+
+    expect(await dateLanguagePages({pagesByLanguage, lastModified})).toEqual([
+      {lang: "en", slugs: ["home"], lastModified: date},
+      {lang: "de", slugs: ["new"], lastModified: undefined},
+    ]);
+  });
+
+  it("fails when no page in any language gets a date", async () => {
+    const pagesByLanguage = [
+      {lang: "en", pages: [{slugs: ["new"], absolutePath: "content/en/new.mdx", data: {type: "docs"}}]},
+      {lang: "de", pages: [{slugs: ["new"], absolutePath: "content/de/new.mdx", data: {type: "docs"}}]},
+    ];
+
+    await expect(dateLanguagePages({pagesByLanguage, lastModified})).rejects.toThrow(/No page got a sitemap date/u);
   });
 });
