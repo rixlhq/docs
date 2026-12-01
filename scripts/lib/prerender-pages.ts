@@ -3,12 +3,14 @@ import path from "node:path";
 import {openapiSource} from "fumadocs-openapi/server";
 import {openapi} from "../../src/lib/openapi.server.ts";
 import {openApiPagesOptions} from "../../src/lib/openapi-pages.ts";
+import {localeSitemapPath} from "../../src/lib/sitemap-xml.ts";
 
 export interface DocsPrerenderPages {
   docs: string[];
   markdown: string[];
   og: string[];
   llms: string[];
+  sitemaps: string[];
 }
 
 interface CollectDocsPrerenderPagesOptions {
@@ -33,6 +35,7 @@ export async function collectDocsPrerenderPages({
     markdown: sort(markdownPages),
     og: sort(ogPages),
     llms: sort(llmsPages),
+    sitemaps: sort(new Set([...langs].map(localeSitemapPath))),
   };
 }
 
