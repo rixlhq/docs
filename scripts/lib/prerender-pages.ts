@@ -8,29 +8,31 @@ export interface DocsPrerenderPages {
   docs: string[];
   markdown: string[];
   og: string[];
-  llmsFull: string[];
+  llms: string[];
 }
 
 interface CollectDocsPrerenderPagesOptions {
   contentDir: string;
   supportedLanguages: readonly string[];
+  defaultLanguage: string;
 }
 
 export async function collectDocsPrerenderPages({
   contentDir,
   supportedLanguages,
+  defaultLanguage,
 }: CollectDocsPrerenderPagesOptions): Promise<DocsPrerenderPages> {
   const supportedLanguageSet = new Set(supportedLanguages);
   const {docsPages, langs} = await collectDocsFromContentDir(contentDir, supportedLanguageSet);
   await collectOpenApiPages(docsPages, langs, supportedLanguageSet);
   const {ogPages, markdownPages} = buildDerivedPages(docsPages);
-  const llmsFullPages = buildLlmsFullPages(langs);
+  const llmsPages = buildLlmsPages(langs, defaultLanguage);
   const sort = (value: Set<string>) => Array.from(value).sort((a, b) => a.localeCompare(b));
   return {
     docs: sort(docsPages),
     markdown: sort(markdownPages),
     og: sort(ogPages),
-    llmsFull: sort(llmsFullPages),
+    llms: sort(llmsPages),
   };
 }
 
@@ -122,12 +124,17 @@ function buildDerivedPages(docsPages: Set<string>) {
   return {ogPages, markdownPages};
 }
 
-function buildLlmsFullPages(langs: Set<string>) {
-  const llmsFullPages = new Set<string>();
+function buildLlmsPages(langs: Set<string>, defaultLanguage: string) {
+  const llmsPages = new Set<string>();
   for (const lang of langs) {
-    llmsFullPages.add(`/${lang}/llms-full.txt`);
+    llmsPages.add(`/${lang}/llms.txt`);
+    llmsPages.add(`/${lang}/llms-full.txt`);
   }
-  return llmsFullPages;
+  if (langs.has(defaultLanguage)) {
+    llmsPages.add("/llms.txt");
+    llmsPages.add("/llms-full.txt");
+  }
+  return llmsPages;
 }
 
 async function collectOpenApiPages(docsPages: Set<string>, langs: Set<string>, supportedLanguageSet: Set<string>) {
