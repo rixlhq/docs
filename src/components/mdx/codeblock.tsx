@@ -5,6 +5,7 @@ import {type ComponentPropsWithRef, type HTMLAttributes, type ReactNode, type Re
 import {useCopyButton} from "fumadocs-ui/utils/use-copy-button";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@rixl/ui/tabs";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import {mergeRefs} from "@/lib/merge-refs";
 import {cn} from "cn";
 import {Button} from "@rixl/ui/button";
@@ -181,6 +182,7 @@ function CodeBlockCopyButton({
       shape="square"
       data-checked={checked || undefined}
       {...props}
+      lang={getLocale()}
       aria-label={checked ? m.copiedText() : m.copyText()}
       title={checked ? m.copiedText() : m.copyText()}
       onClick={onClick}

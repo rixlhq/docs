@@ -1,5 +1,6 @@
 import type {ReactElement, ReactNode} from "react";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import type {OpenApiRenderContext, RenderedSchemaProperty, SchemaLite} from "./types";
 
 const MAX_SCHEMA_DEPTH = 3;
@@ -59,7 +60,9 @@ export function renderSchemaProperties(properties: RenderedSchemaProperty[], key
       {property.schema.enum && property.schema.enum.length > 0 ? (
         <div className="flex flex-row gap-2 flex-wrap my-2 not-prose">
           <div className="flex flex-row items-start gap-2 bg-fd-secondary border rounded-lg text-xs p-1.5 shadow-md max-w-full">
-            <span className="font-medium">{m.apiValueIn()}</span>
+            <span className="font-medium" lang={getLocale()}>
+              {m.apiValueIn()}
+            </span>
             <code className="min-w-0 flex-1 text-fd-muted-foreground truncate">
               {property.schema.enum.map((value) => JSON.stringify(value)).join(" | ")}
             </code>

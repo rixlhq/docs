@@ -1,5 +1,6 @@
 import {sample} from "openapi-sampler";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import type {RequestMediaTypeLite, ResponseMediaTypeLite} from "./types";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -59,10 +60,12 @@ export function normalizeResponseSample(sampleValue: unknown, responseCode: stri
   return changed ? normalized : sampleValue;
 }
 
-export function collectResponseExamples(media: ResponseMediaTypeLite): Array<{label: string; description?: string; sample: unknown}> {
+export function collectResponseExamples(
+  media: ResponseMediaTypeLite
+): Array<{label: string; labelLang?: string; description?: string; sample: unknown}> {
   if (media.examples) {
     return Object.entries(media.examples).map(([key, entry]) => ({
-      label: entry.summary || m.apiExampleLabelWithKey({key}),
+      ...(entry.summary ? {label: entry.summary} : {label: m.apiExampleLabelWithKey({key}), labelLang: getLocale()}),
       description: entry.description,
       sample: entry.value,
     }));
@@ -72,6 +75,7 @@ export function collectResponseExamples(media: ResponseMediaTypeLite): Array<{la
     return [
       {
         label: m.apiExampleLabel(),
+        labelLang: getLocale(),
         sample: media.example,
       },
     ];
@@ -81,6 +85,7 @@ export function collectResponseExamples(media: ResponseMediaTypeLite): Array<{la
     return [
       {
         label: m.apiExampleLabel(),
+        labelLang: getLocale(),
         sample: sampleSchema(media.schema),
       },
     ];

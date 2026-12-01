@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import {describe, expect, it} from "vite-plus/test";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import {collectResponseExamples, getRequestExample, normalizeResponseSample} from "../schema-sample";
 
 describe("normalizeResponseSample", () => {
@@ -58,20 +59,20 @@ describe("normalizeResponseSample", () => {
 });
 
 describe("collectResponseExamples", () => {
-  it("lists named examples, labelled by summary or key", () => {
+  it("lists named examples, labelled by summary or key, marking interface labels with their language", () => {
     const examples = collectResponseExamples({
       examples: {ready: {summary: "Ready video", value: {status: "ready"}}, failed: {value: {status: "failed"}}},
     });
     expect(examples).toEqual([
       {label: "Ready video", description: undefined, sample: {status: "ready"}},
-      {label: m.apiExampleLabelWithKey({key: "failed"}), description: undefined, sample: {status: "failed"}},
+      {label: m.apiExampleLabelWithKey({key: "failed"}), labelLang: getLocale(), description: undefined, sample: {status: "failed"}},
     ]);
   });
 
   it("uses a single example, then a sample generated from the schema", () => {
-    expect(collectResponseExamples({example: {id: 1}})).toEqual([{label: m.apiExampleLabel(), sample: {id: 1}}]);
+    expect(collectResponseExamples({example: {id: 1}})).toEqual([{label: m.apiExampleLabel(), labelLang: getLocale(), sample: {id: 1}}]);
     expect(collectResponseExamples({schema: {type: "object", properties: {id: {type: "integer"}}}})).toEqual([
-      {label: m.apiExampleLabel(), sample: {id: 0}},
+      {label: m.apiExampleLabel(), labelLang: getLocale(), sample: {id: 0}},
     ]);
   });
 

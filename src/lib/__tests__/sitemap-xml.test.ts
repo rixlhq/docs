@@ -13,6 +13,11 @@ function locs(xml: string) {
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].map((match) => match[1]);
 }
 
+function alternates(xml: string, path: string) {
+  const entry = xml.split("<url>").find((block) => block.includes(`<loc>https://developers.rixl.com${path}</loc>`)) ?? "";
+  return [...entry.matchAll(/hreflang="([^"]+)" href="([^"]+)"/gu)].map((match) => [match[1], match[2]]);
+}
+
 describe("sitemapPriority", () => {
   it.each([
     [{lang: "en", slugs: ["home"]}, "1.0"],
@@ -30,6 +35,26 @@ describe("buildLocaleSitemap", () => {
       "https://developers.rixl.com/en/home",
       "https://developers.rixl.com/en/home/billing/overview",
     ]);
+  });
+
+  it("links a page only to the languages that have it", () => {
+    expect(alternates(buildLocaleSitemap({pages, lang: "en", baseUrl}), "/en/home")).toEqual([
+      ["en", "https://developers.rixl.com/en/home"],
+      ["x-default", "https://developers.rixl.com/en/home"],
+    ]);
+  });
+
+  it("links a translation to its original and x-default", () => {
+    expect(alternates(buildLocaleSitemap({pages, lang: "de", baseUrl}), "/de/home/billing/overview")).toEqual([
+      ["en", "https://developers.rixl.com/en/home/billing/overview"],
+      ["de", "https://developers.rixl.com/de/home/billing/overview"],
+      ["x-default", "https://developers.rixl.com/en/home/billing/overview"],
+    ]);
+  });
+
+  it("leaves out x-default when the default language lacks the page", () => {
+    const xml = buildLocaleSitemap({pages: [{lang: "de", slugs: ["only-de"]}], lang: "de", baseUrl});
+    expect(alternates(xml, "/de/only-de")).toEqual([["de", "https://developers.rixl.com/de/only-de"]]);
   });
 
   it("points x-default at the default language", () => {

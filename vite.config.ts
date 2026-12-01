@@ -25,15 +25,13 @@ const docsPrerenderPages = await collectDocsPrerenderPages({
   defaultLanguage: i18n.defaultLanguage,
 });
 const clientOutputDir = path.resolve(import.meta.dirname, "dist/client");
-const ogPrerenderPages = createOgPrerenderPages({
-  ogPaths: docsPrerenderPages.og,
-  outputDir: clientOutputDir,
-});
+const ogPrerenderPages = createOgPrerenderPages({ogPaths: docsPrerenderPages.og, outputDir: clientOutputDir});
 const staticDocsPages = toStaticPages(docsPrerenderPages.docs);
 const staticMarkdownPages = toStaticPages(docsPrerenderPages.markdown);
 const redirectPages = createRedirectPrerenderPages({
   paths: ["/", ...i18n.languages.map((lang) => `/${lang}/api`)],
   outputDir: clientOutputDir,
+  languages: i18n.languages,
 });
 
 function buildPrerenderPages() {
@@ -223,7 +221,7 @@ export default defineConfig({
     ],
   },
   plugins: lazyPlugins(async () => [
-    linkCheckPlugin(),
+    linkCheckPlugin({defaultLanguage: i18n.defaultLanguage}),
     paraglide(),
     extractIconsPlugin(),
     fumadocsMdx(),

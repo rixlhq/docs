@@ -28,6 +28,7 @@ export async function collectDocsPrerenderPages({
   const supportedLanguageSet = new Set(supportedLanguages);
   const {docsPages, langs} = await collectDocsFromContentDir(contentDir, supportedLanguageSet);
   await collectOpenApiPages(docsPages, langs, supportedLanguageSet);
+  addFallbackPages(docsPages, langs, defaultLanguage);
   const {ogPages, markdownPages} = buildDerivedPages(docsPages);
   const llmsPages = buildLlmsPages(langs, defaultLanguage);
   const sort = (value: Set<string>) => Array.from(value).sort((a, b) => a.localeCompare(b));
@@ -111,6 +112,16 @@ function getDocRouteInfo({
   if (routeSegments.length === 0) return null;
 
   return {lang, routeSegments};
+}
+
+/** A language's navigation links every default-language page it has no translation of; Fumadocs serves those in English. */
+function addFallbackPages(docsPages: Set<string>, langs: Set<string>, defaultLanguage: string) {
+  const defaultPrefix = `/${defaultLanguage}/`;
+  const defaultPages = [...docsPages].filter((pagePath) => pagePath.startsWith(defaultPrefix));
+  for (const lang of langs) {
+    if (lang === defaultLanguage) continue;
+    for (const pagePath of defaultPages) docsPages.add(`/${lang}/${pagePath.slice(defaultPrefix.length)}`);
+  }
 }
 
 function buildDerivedPages(docsPages: Set<string>) {
@@ -199,6 +210,7 @@ export function createOgPrerenderPages({ogPaths, outputDir}: CreateOgPrerenderPa
 interface CreateRedirectPrerenderPagesOptions {
   paths: string[];
   outputDir: string;
+  languages: readonly string[];
 }
 
 /**
@@ -208,8 +220,9 @@ interface CreateRedirectPrerenderPagesOptions {
  * the whole document. Replace it with a real HTTP redirect in `_redirects`,
  * reading the target from the canonical link of the page it landed on.
  */
-export function createRedirectPrerenderPages({paths, outputDir}: CreateRedirectPrerenderPagesOptions) {
+export function createRedirectPrerenderPages({paths, outputDir, languages}: CreateRedirectPrerenderPagesOptions) {
   const rules = new Map<string, string>();
+  const languageSet = new Set(languages);
 
   return paths.map((pagePath) => ({
     path: pagePath,
@@ -218,11 +231,19 @@ export function createRedirectPrerenderPages({paths, outputDir}: CreateRedirectP
       onSuccess: async ({page, html}: {page: {path: string}; html: string}) => {
         const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
         if (!canonical) throw new Error(`Redirect page ${page.path} has no canonical target`);
-        rules.set(page.path, new URL(canonical).pathname);
+        rules.set(page.path, keepLanguage(page.path, new URL(canonical).pathname, languageSet));
         await fs.rm(path.join(outputDir, page.path === "/" ? "index.html" : `${page.path.slice(1)}.html`));
         const lines = [...rules].sort(([a], [b]) => a.localeCompare(b)).map(([from, to]) => `${from} ${to} 307`);
         await fs.writeFile(path.join(outputDir, "_redirects"), `${lines.join("\n")}\n`);
       },
     },
   }));
+}
+
+/** A fallback page's canonical names the default language; a redirect stays in the language it came from. */
+function keepLanguage(from: string, target: string, languages: Set<string>) {
+  const [, fromLang] = from.split("/");
+  const [, targetLang, ...rest] = target.split("/");
+  if (!fromLang || !targetLang || !languages.has(fromLang) || !languages.has(targetLang)) return target;
+  return `/${[fromLang, ...rest].join("/")}`;
 }

@@ -82,20 +82,33 @@ async function collectDocs(root: string): Promise<DocFile[]> {
   return docs.filter((doc) => doc.url !== "/");
 }
 
-function createScannedPages(docs: DocFile[]): ScanResult {
-  const urls = new Map<string, {hashes?: string[]}>();
+function addPage(urls: ScanResult["urls"], url: string, hashes: string[]) {
+  urls.set(url, hashes.length > 0 ? {hashes} : {});
+  const [, lang, ...slugParts] = url.split("/");
+  if (lang && slugParts.length > 0) {
+    urls.set(`${url}.md`, {});
+    urls.set(`/${lang}/og/${slugParts.join("/")}/image.png`, {});
+  }
+}
+
+function createScannedPages(docs: DocFile[], defaultLanguage: string): ScanResult {
+  const urls: ScanResult["urls"] = new Map();
   const languages = new Set<string>();
+  const defaultPages: {slugs: string; hashes: string[]}[] = [];
 
   for (const doc of docs) {
     const [, lang, ...slugParts] = doc.url.split("/");
     if (lang) languages.add(lang);
-
     const hashes = extractHeadings(doc.content);
-    urls.set(doc.url, hashes.length > 0 ? {hashes} : {});
+    addPage(urls, doc.url, hashes);
+    if (lang === defaultLanguage && slugParts.length > 0) defaultPages.push({slugs: slugParts.join("/"), hashes});
+  }
 
-    if (lang && slugParts.length > 0) {
-      urls.set(`${doc.url}.md`, {});
-      urls.set(`/${lang}/og/${slugParts.join("/")}/image.png`, {});
+  // The build serves every default-language page under the other languages too (collectDocsPrerenderPages).
+  for (const lang of languages) {
+    if (lang === defaultLanguage) continue;
+    for (const {slugs, hashes} of defaultPages) {
+      if (!urls.has(`/${lang}/${slugs}`)) addPage(urls, `/${lang}/${slugs}`, hashes);
     }
   }
 
@@ -116,9 +129,9 @@ function createScannedPages(docs: DocFile[]): ScanResult {
   };
 }
 
-async function checkLinks(root: string): Promise<void> {
+async function checkLinks(root: string, defaultLanguage: string): Promise<void> {
   const docs = await collectDocs(root);
-  const scanned = createScannedPages(docs);
+  const scanned = createScannedPages(docs, defaultLanguage);
   const files: FileObject[] = docs.map((doc) => ({
     path: doc.path,
     content: doc.content,
@@ -146,12 +159,12 @@ async function checkLinks(root: string): Promise<void> {
 // Validates internal doc links at build time (replaces the old standalone
 // lint:links script). Build-only: `vp dev` is unaffected, and `vp check`
 // stays limited to format/lint/types.
-export function linkCheckPlugin(): Plugin {
+export function linkCheckPlugin({defaultLanguage}: {defaultLanguage: string}): Plugin {
   return {
     name: "rixl-link-check",
     apply: "build",
     async buildStart() {
-      await checkLinks(process.cwd());
+      await checkLinks(process.cwd(), defaultLanguage);
     },
   };
 }
