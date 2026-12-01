@@ -7,6 +7,8 @@ import {Provider} from "@/components/layout/shared/provider.tsx";
 import {Body} from "@/components/layout/shared/layout-client.tsx";
 import {BOOT_RECOVERY_SCRIPT} from "@/lib/boot-recovery";
 import {startChunkRecovery} from "@/lib/chunk-recovery";
+import {getBaseUrl} from "@/lib/base-url";
+import {buildSiteStructuredData} from "@/lib/structured-data";
 
 let hasStartedChunkRecovery = false;
 
@@ -29,7 +31,10 @@ export const Route = createRootRoute({
     // First, so it is listening before any startup script can fail to load:
     // reloads (or reports a stuck page), which startChunkRecovery cannot do
     // from inside the bundle that failed.
-    scripts: [{children: BOOT_RECOVERY_SCRIPT}],
+    scripts: [
+      {children: BOOT_RECOVERY_SCRIPT},
+      {type: "application/ld+json", children: JSON.stringify(buildSiteStructuredData(getBaseUrl()))},
+    ],
   }),
   // The document is the shell, not the root component: TanStack then still
   // renders it around error and not-found screens, so <html lang>, <head> and

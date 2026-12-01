@@ -30,7 +30,6 @@ const ogPrerenderPages = createOgPrerenderPages({
 });
 const staticDocsPages = toStaticPages(docsPrerenderPages.docs);
 const staticMarkdownPages = toStaticPages(docsPrerenderPages.markdown);
-const staticLLMSPages = toStaticPages(docsPrerenderPages.llms);
 const redirectPages = createRedirectPrerenderPages({
   paths: ["/", ...i18n.languages.map((lang) => `/${lang}/api`)],
   outputDir: clientOutputDir,
@@ -45,7 +44,7 @@ function buildPrerenderPages() {
     ...staticDocsPages,
     ...staticMarkdownPages,
     ...ogPrerenderPages,
-    ...staticLLMSPages,
+    ...toStaticPages([...docsPrerenderPages.sitemaps, ...docsPrerenderPages.llms]),
   ];
 }
 

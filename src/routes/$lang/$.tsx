@@ -2,6 +2,7 @@ import {createFileRoute, notFound} from "@tanstack/react-router";
 import type {TOCItemType} from "fumadocs-core/toc";
 import {getPageImage} from "@/lib/images";
 import {getBaseUrl} from "@/lib/base-url";
+import {buildDocBreadcrumbs, buildDocPageStructuredData} from "@/lib/structured-data";
 import {getPageMeta, SITE_NAME} from "@/lib/page-meta";
 import {DocsBody, DocsDescription, DocsPage, DocsTitle} from "fumadocs-ui/page";
 import SharedLayout from "@/components/layout/shared/shared-layout";
@@ -36,11 +37,31 @@ export const Route = createFileRoute("/$lang/$")({
     }
     return combined;
   },
-  head: ({loaderData: _loaderData}) => {
+  head: ({loaderData: _loaderData, params}) => {
     if (!_loaderData) return {};
     const {page} = _loaderData;
     const imageUrl = new URL(getPageImage(page.slugs, page.locale).url, getBaseUrl()).toString();
     const {title, socialTitle, description} = getPageMeta({...page.data, slugs: page.slugs, operation: page.operation});
+    const baseUrl = getBaseUrl();
+    const pageUrl = new URL(`/${page.locale}/${page.slugs.join("/")}`, baseUrl).toString();
+    const structuredData = buildDocPageStructuredData(
+      {
+        url: pageUrl,
+        title: socialTitle,
+        description,
+        imageUrl,
+        lang: page.locale ?? params.lang,
+        isApiReference: page.operation !== undefined,
+        breadcrumbs: buildDocBreadcrumbs({
+          slugs: page.slugs,
+          lang: page.locale ?? params.lang,
+          baseUrl,
+          pageTitle: socialTitle,
+          getTitle: (prefix) => page.ancestorTitles[prefix.join("/")],
+        }),
+      },
+      baseUrl
+    );
 
     return {
       meta: [
@@ -58,7 +79,8 @@ export const Route = createFileRoute("/$lang/$")({
       ],
       // Also read at build time to turn prerendered redirect routes into real
       // HTTP redirects (see createRedirectPrerenderPages).
-      links: [{rel: "canonical", href: new URL(`/${page.locale}/${page.slugs.join("/")}`, getBaseUrl()).toString()}],
+      links: [{rel: "canonical", href: pageUrl}],
+      scripts: [{type: "application/ld+json", children: JSON.stringify(structuredData)}],
     };
   },
 });

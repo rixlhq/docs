@@ -18,6 +18,7 @@ import { Route as LangIndexRouteImport } from "./routes/$lang/index"
 import { Route as LangSplatRouteImport } from "./routes/$lang/$"
 import { Route as LangLlmsFullDottxtRouteImport } from "./routes/$lang/llms-full[.]txt"
 import { Route as LangLlmsDottxtRouteImport } from "./routes/$lang/llms[.]txt"
+import { Route as LangSitemapDotxmlRouteImport } from "./routes/$lang/sitemap[.]xml"
 import { Route as LangChar123Char125DotmdRouteImport } from "./routes/$lang/{$}[.]md"
 import { Route as LangApiIndexRouteImport } from "./routes/$lang/api/index"
 import { Route as LangOgSplatRouteImport } from "./routes/$lang/og/$"
@@ -68,6 +69,11 @@ const LangLlmsDottxtRoute = LangLlmsDottxtRouteImport.update({
   path: "/$lang/llms.txt",
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangSitemapDotxmlRoute = LangSitemapDotxmlRouteImport.update({
+  id: "/$lang/sitemap.xml",
+  path: "/$lang/sitemap.xml",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LangChar123Char125DotmdRoute = LangChar123Char125DotmdRouteImport.update({
   id: "/$lang/{$}.md",
   path: "/$lang/{$}.md",
@@ -98,6 +104,7 @@ export interface FileRoutesByFullPath {
   "/$lang/$": typeof LangSplatRoute
   "/$lang/llms-full.txt": typeof LangLlmsFullDottxtRoute
   "/$lang/llms.txt": typeof LangLlmsDottxtRoute
+  "/$lang/sitemap.xml": typeof LangSitemapDotxmlRoute
   "/$lang/{$}.md": typeof LangChar123Char125DotmdRoute
   "/$lang/": typeof LangIndexRoute
   "/$lang/og/$": typeof LangOgSplatRoute
@@ -113,6 +120,7 @@ export interface FileRoutesByTo {
   "/$lang/$": typeof LangSplatRoute
   "/$lang/llms-full.txt": typeof LangLlmsFullDottxtRoute
   "/$lang/llms.txt": typeof LangLlmsDottxtRoute
+  "/$lang/sitemap.xml": typeof LangSitemapDotxmlRoute
   "/$lang/{$}.md": typeof LangChar123Char125DotmdRoute
   "/$lang": typeof LangIndexRoute
   "/$lang/og/$": typeof LangOgSplatRoute
@@ -129,6 +137,7 @@ export interface FileRoutesById {
   "/$lang/$": typeof LangSplatRoute
   "/$lang/llms-full.txt": typeof LangLlmsFullDottxtRoute
   "/$lang/llms.txt": typeof LangLlmsDottxtRoute
+  "/$lang/sitemap.xml": typeof LangSitemapDotxmlRoute
   "/$lang/{$}.md": typeof LangChar123Char125DotmdRoute
   "/$lang/": typeof LangIndexRoute
   "/$lang/og/$": typeof LangOgSplatRoute
@@ -146,6 +155,7 @@ export interface FileRouteTypes {
     | "/$lang/$"
     | "/$lang/llms-full.txt"
     | "/$lang/llms.txt"
+    | "/$lang/sitemap.xml"
     | "/$lang/{$}.md"
     | "/$lang/"
     | "/$lang/og/$"
@@ -161,6 +171,7 @@ export interface FileRouteTypes {
     | "/$lang/$"
     | "/$lang/llms-full.txt"
     | "/$lang/llms.txt"
+    | "/$lang/sitemap.xml"
     | "/$lang/{$}.md"
     | "/$lang"
     | "/$lang/og/$"
@@ -176,6 +187,7 @@ export interface FileRouteTypes {
     | "/$lang/$"
     | "/$lang/llms-full.txt"
     | "/$lang/llms.txt"
+    | "/$lang/sitemap.xml"
     | "/$lang/{$}.md"
     | "/$lang/"
     | "/$lang/og/$"
@@ -192,6 +204,7 @@ export interface RootRouteChildren {
   LangSplatRoute: typeof LangSplatRoute
   LangLlmsFullDottxtRoute: typeof LangLlmsFullDottxtRoute
   LangLlmsDottxtRoute: typeof LangLlmsDottxtRoute
+  LangSitemapDotxmlRoute: typeof LangSitemapDotxmlRoute
   LangChar123Char125DotmdRoute: typeof LangChar123Char125DotmdRoute
   LangIndexRoute: typeof LangIndexRoute
   LangOgSplatRoute: typeof LangOgSplatRoute
@@ -264,6 +277,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof LangLlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/$lang/sitemap.xml": {
+      id: "/$lang/sitemap.xml"
+      path: "/$lang/sitemap.xml"
+      fullPath: "/$lang/sitemap.xml"
+      preLoaderRoute: typeof LangSitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/$lang/{$}.md": {
       id: "/$lang/{$}.md"
       path: "/$lang/{$}.md"
@@ -304,6 +324,7 @@ const rootRouteChildren: RootRouteChildren = {
   LangSplatRoute: LangSplatRoute,
   LangLlmsFullDottxtRoute: LangLlmsFullDottxtRoute,
   LangLlmsDottxtRoute: LangLlmsDottxtRoute,
+  LangSitemapDotxmlRoute: LangSitemapDotxmlRoute,
   LangChar123Char125DotmdRoute: LangChar123Char125DotmdRoute,
   LangIndexRoute: LangIndexRoute,
   LangOgSplatRoute: LangOgSplatRoute,

@@ -32,7 +32,7 @@ afterEach(async () => {
 });
 
 describe("collectDocsPrerenderPages", () => {
-  it("lists every doc and API page with its markdown, OG image and llms routes", async () => {
+  it("lists every doc and API page with its markdown, OG image, llms and sitemap routes", async () => {
     await file("en/home/index.mdx");
     await file("en/home/guide.md");
     await file("en/home/meta.json");
@@ -46,6 +46,7 @@ describe("collectDocsPrerenderPages", () => {
       markdown: ["/en/api/videos/get-videos.md", "/en/home.md", "/en/home/guide.md"],
       og: ["/en/og/api/videos/get-videos/image.png", "/en/og/home/guide/image.png", "/en/og/home/image.png"],
       llms: ["/en/llms-full.txt", "/en/llms.txt", "/llms-full.txt", "/llms.txt"],
+      sitemaps: ["/en/sitemap.xml"],
     });
   });
 });
