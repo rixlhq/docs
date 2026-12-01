@@ -148,7 +148,7 @@ function footerCommunitySection(locale: Locale): FooterSection {
     title: m.footerCommunity({}, {locale}),
     links: [
       {text: "X", url: "https://x.com/rixlcloud", external: true, Icon: XIcon},
-      {text: "Discord", url: "https://discord.gg/...", external: true, Icon: DiscordIcon},
+      {text: "Discord", url: "https://discord.gg/GZr8G3KgcH", external: true, Icon: DiscordIcon},
       {text: "YouTube", url: "https://youtube.com/@rixlcloud", external: true, Icon: YoutubeIcon},
       {text: "GitHub", url: "https://github.com/rixlhq", external: true, Icon: GithubIcon},
     ],
