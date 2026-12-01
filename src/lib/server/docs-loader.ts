@@ -53,6 +53,7 @@ export const loader = createServerFn({
           description: page.data.description,
         },
         operation: getApiOperation(apiPage),
+        ancestorTitles: getAncestorTitles(page.slugs, lang),
       },
       apiPage: apiPage
         ? {
@@ -78,6 +79,16 @@ export const getApiEntrySlug = createServerFn({
     const prefix = `/${lang}/`;
     return url.startsWith(prefix) ? url.slice(prefix.length) : url.replace(/^\/+/, "");
   });
+
+function getAncestorTitles(slugs: string[], lang: string | undefined): Record<string, string> {
+  return Object.fromEntries(
+    slugs.slice(0, -1).flatMap((_, index) => {
+      const prefix = slugs.slice(0, index + 1);
+      const title = source.getPage(prefix, lang)?.data.title;
+      return title ? [[prefix.join("/"), title]] : [];
+    })
+  );
+}
 
 function getApiOperation(apiPage: StaticOpenApiPage | undefined): ApiOperation | undefined {
   const operation = apiPage?.props.operations?.[0];
