@@ -15,13 +15,19 @@
  * its error while that reload lands. TanStack Router may also reload for a
  * route component; a second reload call while one is pending changes nothing.
  *
- * One reload per cooldown, remembered in sessionStorage across the reload: a
- * chunk missing on every version would otherwise reload forever.
+ * At most one reload per cooldown and MAX_RELOADS per budget window,
+ * remembered in sessionStorage across reloads.
  */
 
 export const RELOAD_COOLDOWN_MS = 10_000;
+// Counted within a window from the last reload: a chunk missing on every
+// version, or one a slow page reaches only after the cooldown, would otherwise
+// reload forever, while a deploy hours later still gets its reloads.
+const MAX_RELOADS = 2;
+const RELOAD_BUDGET_WINDOW_MS = 10 * 60_000;
 
 const LAST_RELOAD_KEY = "chunk-recovery:last-reload";
+const RELOAD_COUNT_KEY = "chunk-recovery:reload-count";
 
 // How browsers word a failed dynamic import; the prefixes TanStack Router's
 // `isModuleNotFoundError` matches (it is not exported from react-router).
@@ -50,8 +56,12 @@ function claimReload(storage: Storage | undefined, now: number): boolean {
   try {
     const store = storage ?? window.sessionStorage;
     const last = store.getItem(LAST_RELOAD_KEY);
-    if (last !== null && now - Number(last) < RELOAD_COOLDOWN_MS) return false;
+    const sinceLast = last === null ? Infinity : now - Number(last);
+    if (sinceLast < RELOAD_COOLDOWN_MS) return false;
+    const count = sinceLast < RELOAD_BUDGET_WINDOW_MS ? Number(store.getItem(RELOAD_COUNT_KEY)) || 0 : 0;
+    if (count >= MAX_RELOADS) return false;
     store.setItem(LAST_RELOAD_KEY, String(now));
+    store.setItem(RELOAD_COUNT_KEY, String(count + 1));
     return true;
   } catch {
     return false;
@@ -64,7 +74,7 @@ function startReload(reload: () => void): void {
 }
 
 /**
- * Reloads the page when a chunk fails to load, at most once per cooldown.
+ * Reloads the page when a chunk fails to load, within the reload budget.
  *
  * @returns the unsubscribe handle
  */
@@ -95,8 +105,8 @@ export function startChunkRecovery({
 
 /**
  * Wraps a `React.lazy` importer so a module missing after a rollback reloads
- * the page, at most once per cooldown, instead of rejecting into an error
- * boundary. Any other failure, or one inside the cooldown, still rejects.
+ * the page, within the reload budget, instead of rejecting into an error
+ * boundary. Any other failure, or one outside the budget, still rejects.
  */
 export function reloadOnMissingModule<T>(importer: () => Promise<T>, options: ChunkRecoveryOptions = {}): () => Promise<T> {
   return () =>

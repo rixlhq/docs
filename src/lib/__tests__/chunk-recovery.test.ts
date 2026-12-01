@@ -39,6 +39,9 @@ async function withBlockedSessionStorage(run: () => void | Promise<void>): Promi
   }
 }
 
+// The spec's reload budget window, stated here so a change to it fails a test.
+const BUDGET_WINDOW_MS = 10 * 60_000;
+
 describe("blocked session storage", () => {
   afterEach(() => {
     delete window.__appBooted;
@@ -121,6 +124,41 @@ describe("startChunkRecovery", () => {
     window.dispatchEvent(second);
 
     expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("allows at most two reloads per 10 minutes when a chunk fails on every page load", () => {
+    const reload = vi.fn();
+    const storage = memoryStorage();
+    let now = 1_000;
+
+    for (let load = 0; load < 5; load++) {
+      stop();
+      delete window.__chunkReloadPending;
+      stop = startChunkRecovery({reload, storage, now: () => now});
+      window.dispatchEvent(preloadError());
+      now += RELOAD_COOLDOWN_MS + 5_000;
+    }
+
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["blocks a third reload until 10 minutes after the last one", -1, 2],
+    ["reloads again once 10 minutes have passed since the last reload", 1, 3],
+  ])("%s", (_title, offsetMs, expectedReloads) => {
+    const reload = vi.fn();
+    const storage = memoryStorage();
+    const failureTimes = [1_000, 1_000 + RELOAD_COOLDOWN_MS + 5_000];
+    failureTimes.push(failureTimes[1]! + BUDGET_WINDOW_MS + offsetMs);
+
+    for (const at of failureTimes) {
+      stop();
+      delete window.__chunkReloadPending;
+      stop = startChunkRecovery({reload, storage, now: () => at});
+      window.dispatchEvent(preloadError());
+    }
+
+    expect(reload).toHaveBeenCalledTimes(expectedReloads);
   });
 
   it("reloads again once the cooldown has passed", () => {
