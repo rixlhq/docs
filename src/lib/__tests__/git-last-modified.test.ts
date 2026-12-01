@@ -82,6 +82,33 @@ describe("gitLastModified", () => {
     expect((await gitLastModified(dir))('content/en/a"b.mdx')).toEqual(new Date("2026-02-01T00:00:00Z"));
   });
 
+  it("dates the files of a signed commit when the user's config shows signatures", async () => {
+    execFileSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", path.join(dir, "key")]);
+    await fs.writeFile(path.join(dir, "content/en/b.mdx"), "b");
+    git(dir, ["add", "content/en/b.mdx"], "2026-02-01T00:00:00Z");
+    git(
+      dir,
+      ["-c", "gpg.format=ssh", "-c", `user.signingkey=${path.join(dir, "key.pub")}`, "commit", "-q", "-S", "-m", "b"],
+      "2026-02-01T00:00:00Z"
+    );
+    await commitFile("content/en/c.mdx", "2026-03-01T00:00:00Z");
+    vi.stubEnv("GIT_CONFIG_COUNT", "1");
+    vi.stubEnv("GIT_CONFIG_KEY_0", "log.showSignature");
+    vi.stubEnv("GIT_CONFIG_VALUE_0", "true");
+
+    const lastModified = await gitLastModified(dir);
+
+    expect(lastModified("content/en/b.mdx")).toEqual(new Date("2026-02-01T00:00:00Z"));
+  });
+
+  it("dates a file from the root commit when the user's config hides its files", async () => {
+    vi.stubEnv("GIT_CONFIG_COUNT", "1");
+    vi.stubEnv("GIT_CONFIG_KEY_0", "log.showRoot");
+    vi.stubEnv("GIT_CONFIG_VALUE_0", "false");
+
+    expect((await gitLastModified(dir))("content/en/a.mdx")).toEqual(new Date("2026-01-01T00:00:00Z"));
+  });
+
   it("has no date for a file that was never committed", async () => {
     await fs.writeFile(path.join(dir, "content/en/new.mdx"), "");
 

@@ -38,7 +38,16 @@ async function readDates(cwd: string) {
   }
   const root = await git(cwd, ["rev-parse", "--show-toplevel"]);
   // First parent and committer date: when the change landed on the built branch, not when its branch commit was written.
-  const log = await git(cwd, ["log", "-z", "--first-parent", `--format=${COMMIT_PREFIX}%cI`, "--name-only"]);
+  // Flags override user config: log.showSignature prints verification text into the output, log.showRoot=false hides the root commit's files.
+  const log = await git(cwd, [
+    "log",
+    "-z",
+    "--first-parent",
+    "--root",
+    "--no-show-signature",
+    `--format=${COMMIT_PREFIX}%cI`,
+    "--name-only",
+  ]);
   const dates = parseLog(log, root);
   return (file: string) => dates.get(path.resolve(cwd, file));
 }
