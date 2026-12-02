@@ -13,7 +13,7 @@ async function page(relativePath: string, content: string) {
 }
 
 function checkLinks(): Promise<void> {
-  const hook = linkCheckPlugin().buildStart;
+  const hook = linkCheckPlugin({defaultLanguage: "en"}).buildStart;
   // The plugin defines buildStart as a plain function and never reads the Rollup context.
   return (hook as () => Promise<void>)();
 }
@@ -32,7 +32,7 @@ describe("linkCheckPlugin", () => {
   });
 
   it("runs only at build time", () => {
-    expect(linkCheckPlugin().apply).toBe("build");
+    expect(linkCheckPlugin({defaultLanguage: "en"}).apply).toBe("build");
   });
 
   it("accepts links to pages, headings, repeated headings and generated routes", async () => {
@@ -46,6 +46,17 @@ describe("linkCheckPlugin", () => {
         "[llms](/en/llms-full.txt) [api](/en/api) [search](/api/search/en) [sitemap](/sitemap.xml)",
         '<Card href="/en/home" />',
       ].join("\n")
+    );
+
+    await expect(checkLinks()).resolves.toBeUndefined();
+  });
+
+  it("accepts links to the default language's pages under a partly translated language", async () => {
+    await page("en/home/index.mdx", "# Home");
+    await page("en/home/guide.mdx", "# Guide\n\n## Setup\n");
+    await page(
+      "de/home/index.mdx",
+      "[guide](/de/home/guide) [setup](/de/home/guide#setup) [markdown](/de/home/guide.md) [image](/de/og/home/guide/image.png)"
     );
 
     await expect(checkLinks()).resolves.toBeUndefined();

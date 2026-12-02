@@ -21,13 +21,15 @@ type TOCProps = {
   container?: ComponentProps<"div">;
   header?: ReactNode;
   footer?: ReactNode;
+  /** The language of the page's headings, when it differs from the interface's. */
+  itemsLang?: string;
 };
 
 function TOCEmpty() {
   return <div className="rounded-lg border bg-fd-card p-3 text-xs text-fd-muted-foreground">{m.tocNoHeadings()}</div>;
 }
 
-export function TableOfContents({container, header, footer}: TOCProps) {
+export function TableOfContents({container, header, footer, itemsLang}: TOCProps) {
   const items = useTOCItems();
 
   if (items.length === 0 && !header && !footer) {
@@ -52,7 +54,7 @@ export function TableOfContents({container, header, footer}: TOCProps) {
         <TOCItems>
           {items.length === 0 && <TOCEmpty />}
           {items.map((item) => (
-            <TOCItem key={item.url} item={item} />
+            <TOCItem key={item.url} item={item} lang={itemsLang} />
           ))}
         </TOCItems>
       </TOCScrollArea>
@@ -89,7 +91,7 @@ function useClickOutside(open: boolean, ref: React.RefObject<HTMLElement | null>
   }, []);
 }
 
-export function TableOfContentsPopover({container, trigger, content, header, footer}: TOCPopoverProps) {
+export function TableOfContentsPopover({container, trigger, content, header, footer, itemsLang}: TOCPopoverProps) {
   const items = useTOCItems();
   const ref = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
@@ -121,14 +123,14 @@ export function TableOfContentsPopover({container, trigger, content, header, foo
             open && "shadow-lg"
           )}
         >
-          <TOCPopoverTrigger {...trigger} />
+          <TOCPopoverTrigger {...trigger} itemsLang={itemsLang} />
           <TOCPopoverContent {...content}>
             {header}
             <TOCScrollArea>
               <TOCItems>
                 {items.length === 0 && <TOCEmpty />}
                 {items.map((item) => (
-                  <TOCItem key={item.url} item={item} onClick={() => setOpen(false)} />
+                  <TOCItem key={item.url} item={item} lang={itemsLang} onClick={() => setOpen(false)} />
                 ))}
               </TOCItems>
             </TOCScrollArea>
@@ -147,7 +149,7 @@ function findLastActiveIndex(items: {active: boolean}[]): number {
   return -1;
 }
 
-function TOCPopoverTrigger({className, ...props}: ComponentProps<"button">) {
+function TOCPopoverTrigger({className, itemsLang, ...props}: ComponentProps<"button"> & {itemsLang?: string}) {
   const {open} = usePopoverCtx();
   const items = useItems();
   const selectedIdx = items.findIndex((item) => item.active);
@@ -175,7 +177,10 @@ function TOCPopoverTrigger({className, ...props}: ComponentProps<"button">) {
         >
           {path?.name ?? m.toc()}
         </span>
-        <span className={cn("truncate transition-[opacity,translate]", !showItem && "opacity-0 translate-y-full pointer-events-none")}>
+        <span
+          lang={itemsLang}
+          className={cn("truncate transition-[opacity,translate]", !showItem && "opacity-0 translate-y-full pointer-events-none")}
+        >
           {items[selectedIdx]?.original.title}
         </span>
       </span>

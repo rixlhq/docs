@@ -6,6 +6,8 @@ import {renderToReadableStream} from "react-dom/server";
 import {createElement} from "react";
 import type {OpenAPIPageProps_Spec} from "fumadocs-openapi/ui";
 import {source} from "../../lib/source.server";
+import {i18n} from "../../lib/i18n";
+import {getContentLanguage} from "../../lib/translations";
 import {APIPage} from "../../components/mdx/api-page.server";
 import type {ApiOperation} from "../../lib/page-meta";
 
@@ -40,6 +42,7 @@ export const loader = createServerFn({
     const page = source.getPage(slugs, lang);
     if (!page) throw notFound();
 
+    const contentLocale = getContentLanguage(source, page, i18n.defaultLanguage);
     const apiPage = getApiPage(page.data);
     const apiPageHtml = apiPage ? await renderApiPageHtml(apiPage) : undefined;
 
@@ -48,12 +51,13 @@ export const loader = createServerFn({
       page: {
         slugs: page.slugs,
         locale: page.locale,
+        contentLocale,
         data: {
           title: page.data.title,
           description: page.data.description,
         },
         operation: getApiOperation(apiPage),
-        ancestorTitles: getAncestorTitles(page.slugs, lang),
+        ancestorTitles: getAncestorTitles(page.slugs, contentLocale),
       },
       apiPage: apiPage
         ? {

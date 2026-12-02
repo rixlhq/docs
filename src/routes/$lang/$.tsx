@@ -38,24 +38,25 @@ export const Route = createFileRoute("/$lang/$")({
     }
     return combined;
   },
-  head: ({loaderData: _loaderData, params}) => {
+  head: ({loaderData: _loaderData}) => {
     if (!_loaderData) return {};
     const {page} = _loaderData;
-    const imageUrl = new URL(getPageImage(page.slugs, page.locale).url, getBaseUrl()).toString();
+    const imageUrl = new URL(getPageImage(page.slugs, page.contentLocale).url, getBaseUrl()).toString();
     const {title, socialTitle, description} = getPageMeta({...page.data, slugs: page.slugs, operation: page.operation});
     const baseUrl = getBaseUrl();
-    const pageUrl = new URL(`/${page.locale}/${page.slugs.join("/")}`, baseUrl).toString();
+    // A fallback page shows another language's content: name that page as the canonical.
+    const pageUrl = new URL(`/${page.contentLocale}/${page.slugs.join("/")}`, baseUrl).toString();
     const structuredData = buildDocPageStructuredData(
       {
         url: pageUrl,
         title: socialTitle,
         description,
         imageUrl,
-        lang: page.locale ?? params.lang,
+        lang: page.contentLocale,
         isApiReference: page.operation !== undefined,
         breadcrumbs: buildDocBreadcrumbs({
           slugs: page.slugs,
-          lang: page.locale ?? params.lang,
+          lang: page.contentLocale,
           baseUrl,
           pageTitle: socialTitle,
           getTitle: (prefix) => page.ancestorTitles[prefix.join("/")],
@@ -105,11 +106,18 @@ interface StaticOpenApiPage {
   html: string;
 }
 
-function MdxContent({path}: {path: string}) {
+function MdxContent({path, contentLocale}: {path: string; contentLocale: string}) {
   const entry = docs.getPage(path);
   if (!entry) throw notFound();
   const compiled = use(entry.load());
-  return <DocsContent toc={compiled.toc} frontmatter={{title: entry.title, description: entry.description}} default={compiled.body} />;
+  return (
+    <DocsContent
+      toc={compiled.toc}
+      frontmatter={{title: entry.title, description: entry.description}}
+      default={compiled.body}
+      contentLocale={contentLocale}
+    />
+  );
 }
 
 function Page() {
@@ -127,6 +135,7 @@ function Page() {
     page: {
       slugs: string[];
       locale: string;
+      contentLocale: string;
       data: {
         title: string;
         description: string;
@@ -152,7 +161,7 @@ function Page() {
         // The MDX chunk may still be downloading on a quick click: suspend the
         // content area only, so the layout stays and the page never goes blank.
         <Suspense fallback={<ContentSkeleton title={loaderData.page.data.title} description={loaderData.page.data.description} />}>
-          <MdxContent path={loaderData.path} />
+          <MdxContent path={loaderData.path} contentLocale={loaderData.page.contentLocale} />
         </Suspense>
       )}
     </SharedLayout>
@@ -167,6 +176,7 @@ function ApiContent({
   page: {
     slugs: string[];
     locale: string;
+    contentLocale: string;
     data: {
       title: string;
       description: string;
@@ -177,7 +187,7 @@ function ApiContent({
   if (!apiPage) return null;
   const pageSlug = _splat ?? "";
   const markdownPath = pageSlug ? `/${lang}/${pageSlug}.md` : `/${lang}.md`;
-  const githubPath = pageSlug ? `content/${lang}/${pageSlug}` : `content/${lang}`;
+  const githubPath = pageSlug ? `content/${page.contentLocale}/${pageSlug}` : `content/${page.contentLocale}`;
 
   return (
     <DocsPage
@@ -194,22 +204,22 @@ function ApiContent({
     >
       <header className="relative">
         <div className="flex items-center justify-between gap-2">
-          <DocsTitle>{page.data.title}</DocsTitle>
+          <DocsTitle lang={page.contentLocale}>{page.data.title}</DocsTitle>
           <LLMCopyButton markdownUrl={markdownPath} githubUrl={`https://github.com/rixlhq/docs/tree/main/${githubPath}`} />
         </div>
       </header>
-      <DocsBody className="max-w-none">
+      <DocsBody className="max-w-none" lang={page.contentLocale}>
         <StaticApiHtml html={apiPage.html} />
       </DocsBody>
     </DocsPage>
   );
 }
 
-function DocsContent({toc, frontmatter, default: MDX}: LoadedDoc) {
+function DocsContent({toc, frontmatter, default: MDX, contentLocale}: LoadedDoc & {contentLocale: string}) {
   const {lang, _splat} = Route.useParams();
   const pageSlug = _splat ?? "";
   const markdownPath = pageSlug ? `/${lang}/${pageSlug}.md` : `/${lang}.md`;
-  const githubPath = pageSlug ? `content/${lang}/${pageSlug}` : `content/${lang}`;
+  const githubPath = pageSlug ? `content/${contentLocale}/${pageSlug}` : `content/${contentLocale}`;
 
   return (
     <>
@@ -217,8 +227,8 @@ function DocsContent({toc, frontmatter, default: MDX}: LoadedDoc) {
         className="pt-6 md:pt-6 xl:pt-6 md:px-7 xl:px-10"
         full={false}
         toc={toc}
-        tableOfContent={{component: <TableOfContents />}}
-        tableOfContentPopover={{component: <TableOfContentsPopover />}}
+        tableOfContent={{component: <TableOfContents itemsLang={contentLocale} />}}
+        tableOfContentPopover={{component: <TableOfContentsPopover itemsLang={contentLocale} />}}
         breadcrumb={{includeRoot: false, includePage: true}}
         slots={{breadcrumb: DocsBreadcrumb}}
         footer={{
@@ -232,12 +242,12 @@ function DocsContent({toc, frontmatter, default: MDX}: LoadedDoc) {
       >
         <header className="relative space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <DocsTitle>{frontmatter.title}</DocsTitle>
+            <DocsTitle lang={contentLocale}>{frontmatter.title}</DocsTitle>
             <LLMCopyButton markdownUrl={markdownPath} githubUrl={`https://github.com/rixlhq/docs/tree/main/${githubPath}`} />
           </div>
-          <DocsDescription>{frontmatter.description}</DocsDescription>
+          <DocsDescription lang={contentLocale}>{frontmatter.description}</DocsDescription>
         </header>
-        <DocsBody>
+        <DocsBody lang={contentLocale}>
           <Suspense fallback={null}>
             <MDX components={getMDXComponents({})} />
           </Suspense>

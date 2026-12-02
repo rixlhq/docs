@@ -41,12 +41,17 @@ Each sitemap URL whose page comes from a file under `content/` SHALL carry `<las
 
 ### Requirement: Undatable content pages fail the sitemap
 
-Rendering a sitemap SHALL fail when a page from `content/` has no file path, or when the sitemap has pages and none of them gets a `<lastmod>`.
+Rendering a sitemap SHALL fail when a page from `content/` has no file path, or when the sitemaps have pages and none of them, across every language, gets a `<lastmod>`.
 
 #### Scenario: A lookup that dates nothing
 
 - **WHEN** the page paths don't match the paths git reports, so no page gets a date
 - **THEN** rendering `/en/sitemap.xml` fails and the build fails, instead of shipping a sitemap without dates
+
+#### Scenario: A new language whose pages aren't committed yet
+
+- **WHEN** the site is built with a language whose only translated page is a new, uncommitted MDX file
+- **THEN** that language's sitemap lists the page without `<lastmod>`, and every sitemap renders
 
 ### Requirement: Generated pages and the index carry no lastmod
 

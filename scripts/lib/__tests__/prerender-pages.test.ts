@@ -57,6 +57,35 @@ describe("collectDocsPrerenderPages", () => {
   });
 });
 
+describe("collectDocsPrerenderPages with a partly translated language", () => {
+  it("prerenders the default language's pages under a partly translated language", async () => {
+    await file("en/home/index.mdx");
+    await file("en/home/guide.mdx");
+    await file("de/home/index.mdx");
+
+    const pages = await collectDocsPrerenderPages({contentDir: dir, supportedLanguages: ["en", "de"], defaultLanguage: "en"});
+
+    expect(pages.docs).toEqual([
+      "/de/api/videos/get-videos",
+      "/de/home",
+      "/de/home/guide",
+      "/en/api/videos/get-videos",
+      "/en/home",
+      "/en/home/guide",
+    ]);
+  });
+});
+
+describe("collectDocsPrerenderPages with a configured language that has no content yet", () => {
+  it("prerenders the default language's pages under it", async () => {
+    await file("en/home/index.mdx");
+
+    const pages = await collectDocsPrerenderPages({contentDir: dir, supportedLanguages: ["en", "de"], defaultLanguage: "en"});
+
+    expect(pages.docs).toEqual(["/de/api/videos/get-videos", "/de/home", "/en/api/videos/get-videos", "/en/home"]);
+  });
+});
+
 describe("toStaticPages", () => {
   it("wraps each path as a prerender page", () => {
     expect(toStaticPages(["/a", "/b"])).toEqual([{path: "/a"}, {path: "/b"}]);
@@ -91,7 +120,7 @@ describe("createRedirectPrerenderPages", () => {
   it("replaces each redirect page with a sorted 307 rule in _redirects", async () => {
     await file("index.html");
     await file("en/api.html");
-    const [root, api] = createRedirectPrerenderPages({paths: ["/", "/en/api"], outputDir: dir});
+    const [root, api] = createRedirectPrerenderPages({paths: ["/", "/en/api"], outputDir: dir, languages: ["en"]});
 
     await api?.prerender.onSuccess({page: {path: "/en/api"}, html: html("/en/api/videos")});
     await root?.prerender.onSuccess({page: {path: "/"}, html: html("/en/home")});
@@ -101,8 +130,17 @@ describe("createRedirectPrerenderPages", () => {
     await expect(fs.access(path.join(dir, "en/api.html"))).rejects.toThrow();
   });
 
+  it("keeps a redirect in its language when it lands on a fallback page", async () => {
+    await file("de/api.html");
+    const [api] = createRedirectPrerenderPages({paths: ["/de/api"], outputDir: dir, languages: ["en", "de"]});
+
+    await api?.prerender.onSuccess({page: {path: "/de/api"}, html: html("/en/api/videos")});
+
+    expect(await fs.readFile(path.join(dir, "_redirects"), "utf8")).toBe("/de/api /de/api/videos 307\n");
+  });
+
   it("fails when the page it landed on has no canonical link", async () => {
-    const [page] = createRedirectPrerenderPages({paths: ["/"], outputDir: dir});
+    const [page] = createRedirectPrerenderPages({paths: ["/"], outputDir: dir, languages: ["en"]});
     await expect(page?.prerender.onSuccess({page: {path: "/"}, html: "<html></html>"})).rejects.toThrow(
       "Redirect page / has no canonical target"
     );

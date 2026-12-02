@@ -3,6 +3,7 @@
 import {X} from "lucide-react";
 import {type HTMLAttributes, Fragment, useCallback, useState, useSyncExternalStore} from "react";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import {cn} from "cn";
 import {Button} from "@rixl/ui/button";
 
@@ -24,6 +25,7 @@ function BannerCloseButton({onClose}: {onClose: () => void}) {
       variant="ghost"
       size="sm"
       shape="square"
+      lang={getLocale()}
       aria-label={m.closeBanner()}
       onClick={onClose}
       className="absolute inset-e-2 top-1/2 -translate-y-1/2"

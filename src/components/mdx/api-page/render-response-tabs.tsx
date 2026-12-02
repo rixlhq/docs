@@ -1,6 +1,7 @@
 import {CodeBlockTabsList, CodeBlockTabsTrigger} from "@/components/mdx/codeblock";
 import {Tabs, TabsContent} from "@rixl/ui/tabs";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import type {ReactNode} from "react";
 import type {OpenApiRenderContext, ResponseTab} from "./types";
 import {normalizeResponseSample} from "./schema-utils";
@@ -9,6 +10,7 @@ type RenderContext = Pick<OpenApiRenderContext, "renderCodeBlock" | "renderMarkd
 
 type RenderedExample = {
   label?: string;
+  labelLang?: string;
   description?: string;
   code: ReactNode;
 };
@@ -20,7 +22,11 @@ type ResponsePanel = {
   examples: RenderedExample[];
 };
 
-async function renderExample(tab: ResponseTab, example: {sample: unknown; label?: string; description?: string}, ctx: RenderContext) {
+async function renderExample(
+  tab: ResponseTab,
+  example: {sample: unknown; label?: string; labelLang?: string; description?: string},
+  ctx: RenderContext
+) {
   const code = await ctx.renderCodeBlock(
     "json",
     JSON.stringify(normalizeResponseSample(example.sample, tab.code, tab.response.description), null, 2)
@@ -28,6 +34,7 @@ async function renderExample(tab: ResponseTab, example: {sample: unknown; label?
 
   return {
     label: example.label,
+    labelLang: example.labelLang,
     description: example.description,
     code,
   };
@@ -52,7 +59,11 @@ async function buildPanels(tabs: ResponseTab[], ctx: RenderContext): Promise<Res
 function ExampleContent({example, showLabel, ctx}: {example: RenderedExample; showLabel: boolean; ctx: RenderContext}) {
   return (
     <div className="space-y-2">
-      {showLabel ? <p className="text-xs font-medium text-fd-muted-foreground">{example.label}</p> : null}
+      {showLabel ? (
+        <p className="text-xs font-medium text-fd-muted-foreground" lang={example.labelLang}>
+          {example.label}
+        </p>
+      ) : null}
       {example.description ? (
         <div className="prose-no-margin text-xs text-fd-muted-foreground">{ctx.renderMarkdown(example.description)}</div>
       ) : null}
@@ -63,7 +74,11 @@ function ExampleContent({example, showLabel, ctx}: {example: RenderedExample; sh
 
 function ExamplesBlock({panel, ctx}: {panel: ResponsePanel; ctx: RenderContext}) {
   if (panel.examples.length === 0) {
-    return panel.description ? null : <p className="text-sm text-fd-muted-foreground">{m.apiNoResponseBody()}</p>;
+    return panel.description ? null : (
+      <p className="text-sm text-fd-muted-foreground" lang={getLocale()}>
+        {m.apiNoResponseBody()}
+      </p>
+    );
   }
 
   const showLabel = panel.examples.length > 1;

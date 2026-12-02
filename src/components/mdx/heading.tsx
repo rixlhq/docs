@@ -4,6 +4,7 @@ import {CopyCheckIcon, LinkIcon} from "lucide-react";
 import type {ComponentPropsWithoutRef} from "react";
 import {useCopyButton} from "fumadocs-ui/utils/use-copy-button";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import {cn} from "cn";
 import {Button} from "@rixl/ui/button";
 
@@ -38,6 +39,7 @@ export function Heading({as, ...props}: HeadingProps) {
         variant="ghost"
         size="xs"
         shape="square"
+        lang={getLocale()}
         aria-label={m.copyAnchorLink()}
         title={isChecked ? m.copiedText() : m.copyText()}
         className="not-prose shrink-0 opacity-0 transition-opacity group-hover/heading:opacity-100 group-focus-within/heading:opacity-100"

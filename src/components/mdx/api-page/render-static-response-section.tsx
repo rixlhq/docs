@@ -1,5 +1,6 @@
 import {ChevronRight} from "lucide-react";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import type {OpenApiRenderContext, MethodWithPath, ResponseMediaTypeLite, ResponseObjectLite, SchemaLite} from "./types";
 import type {ReactElement, ReactNode} from "react";
 import {
@@ -76,7 +77,9 @@ function MediaBlockContent({
       ) : mediaBlock.exampleNode ? (
         mediaBlock.exampleNode
       ) : (
-        <p className="text-sm text-fd-muted-foreground">{m.apiNoResponseBody()}</p>
+        <p className="text-sm text-fd-muted-foreground" lang={getLocale()}>
+          {m.apiNoResponseBody()}
+        </p>
       )}
     </div>
   );
@@ -119,7 +122,9 @@ export async function renderStaticResponseSection(operation: MethodWithPath, ctx
 
   return (
     <section className="mt-10">
-      <h2 className="text-2xl font-semibold tracking-tight mb-2">{m.apiResponseBody()}</h2>
+      <h2 className="text-2xl font-semibold tracking-tight mb-2" lang={getLocale()}>
+        {m.apiResponseBody()}
+      </h2>
       <div className="divide-y divide-fd-border">{sections}</div>
     </section>
   );

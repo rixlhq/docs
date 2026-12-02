@@ -31,11 +31,22 @@ export function localeSitemapPath(lang: string) {
 
 export function sitemapPriority(page: SitemapPage) {
   const tier = page.lang === i18n.defaultLanguage ? PRIORITY.primary : PRIORITY.translation;
-  return page.slugs.join("/") === HOME_SLUG ? tier.home : tier.page;
+  return slugsKey(page.slugs) === HOME_SLUG ? tier.home : tier.page;
 }
 
-function buildAlternateLinks(slugs: string[], baseUrl: URL) {
-  return [...i18n.languages, "x-default"]
+function slugsKey(slugs: string[]) {
+  return slugs.join("/");
+}
+
+function languagesBySlugs(pages: SitemapPage[]) {
+  const languages = new Map<string, string[]>();
+  for (const {lang, slugs} of pages) languages.set(slugsKey(slugs), [...(languages.get(slugsKey(slugs)) ?? []), lang]);
+  return languages;
+}
+
+function buildAlternateLinks(slugs: string[], languages: string[], baseUrl: URL) {
+  const hreflangs = languages.includes(i18n.defaultLanguage) ? [...languages, "x-default"] : languages;
+  return hreflangs
     .map((hreflang) => {
       const lang = hreflang === "x-default" ? i18n.defaultLanguage : hreflang;
       const href = new URL(pagePath({lang, slugs}), baseUrl).toString();
@@ -44,16 +55,23 @@ function buildAlternateLinks(slugs: string[], baseUrl: URL) {
     .join("\n    ");
 }
 
+/** `pages` holds every language's own pages: `lang`'s become entries, the rest their alternates. */
 export function buildLocaleSitemap({pages, lang, baseUrl}: {pages: SitemapPage[]; lang: string; baseUrl: URL}) {
+  const alternates = languagesBySlugs(pages);
   const entries = pages
     .filter((page) => page.lang === lang)
     .map(
       (page) => `
   <url>
-    <loc>${new URL(pagePath(page), baseUrl).toString()}</loc>${page.lastModified ? `\n    <lastmod>${page.lastModified.toISOString()}</lastmod>` : ""}
+    <loc>${new URL(pagePath(page), baseUrl).toString()}</loc>${
+      page.lastModified
+        ? `
+    <lastmod>${page.lastModified.toISOString()}</lastmod>`
+        : ""
+    }
     <changefreq>weekly</changefreq>
     <priority>${sitemapPriority(page)}</priority>
-    ${buildAlternateLinks(page.slugs, baseUrl)}
+    ${buildAlternateLinks(page.slugs, alternates.get(slugsKey(page.slugs)) ?? [], baseUrl)}
   </url>`
     );
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -78,8 +96,8 @@ interface SourcePage {
   data: {type?: string};
 }
 
-/** Dates each page that has a file; fails when a content page has no file or no page gets a date, so a broken lookup can't ship an undated sitemap. */
-export async function datePages({
+/** Dates one language's pages; see `dateLanguagePages`. */
+export function datePages({
   pages,
   lang,
   lastModified,
@@ -88,12 +106,28 @@ export async function datePages({
   lang: string;
   lastModified: (file: string) => Promise<Date | undefined>;
 }): Promise<SitemapPage[]> {
+  return dateLanguagePages({pagesByLanguage: [{lang, pages}], lastModified});
+}
+
+/**
+ * Dates each page that has a file; fails when a content page has no file, or when no page in any language gets a date,
+ * so a broken lookup can't ship an undated sitemap while a language whose pages aren't committed yet still builds.
+ */
+export async function dateLanguagePages({
+  pagesByLanguage,
+  lastModified,
+}: {
+  pagesByLanguage: Array<{lang: string; pages: SourcePage[]}>;
+  lastModified: (file: string) => Promise<Date | undefined>;
+}): Promise<SitemapPage[]> {
   const dated = await Promise.all(
-    pages.map(async ({slugs, absolutePath, data}) => {
-      if (data.type === "docs" && !absolutePath)
-        throw new Error(`Content page ${pagePath({lang, slugs})} has no file path, so it can't get a sitemap date.`);
-      return {lang, slugs, lastModified: absolutePath ? await lastModified(absolutePath) : undefined};
-    })
+    pagesByLanguage.flatMap(({lang, pages}) =>
+      pages.map(async ({slugs, absolutePath, data}) => {
+        if (data.type === "docs" && !absolutePath)
+          throw new Error(`Content page ${pagePath({lang, slugs})} has no file path, so it can't get a sitemap date.`);
+        return {lang, slugs, lastModified: absolutePath ? await lastModified(absolutePath) : undefined};
+      })
+    )
   );
   if (dated.length && !dated.some((page) => page.lastModified)) {
     throw new Error("No page got a sitemap date: the page file paths don't match git's.");

@@ -104,6 +104,7 @@ export interface OpenApiRenderContext {
 
 interface ResponseTabExample {
   label?: string;
+  labelLang?: string;
   description?: string;
   sample: unknown;
 }

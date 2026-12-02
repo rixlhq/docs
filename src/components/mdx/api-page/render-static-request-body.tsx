@@ -1,5 +1,6 @@
 import type {OpenApiRenderContext, MethodWithPath, RequestMediaTypeLite} from "./types";
 import {m} from "@/paraglide/messages";
+import {getLocale} from "@/paraglide/runtime";
 import {buildRenderedSchemaProperties, getRequestExample, renderSchemaProperties} from "./schema-utils";
 import type {ReactNode} from "react";
 
@@ -39,8 +40,14 @@ export async function renderStaticRequestBodySection(operation: MethodWithPath, 
   return (
     <section className="mt-10 space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-2xl font-semibold tracking-tight my-0">{m.apiRequestBody()}</h2>
-        {requestBody?.required ? <span className="text-xs text-fd-muted-foreground">{m.apiRequestBodyRequired()}</span> : null}
+        <h2 className="text-2xl font-semibold tracking-tight my-0" lang={getLocale()}>
+          {m.apiRequestBody()}
+        </h2>
+        {requestBody?.required ? (
+          <span className="text-xs text-fd-muted-foreground" lang={getLocale()}>
+            {m.apiRequestBodyRequired()}
+          </span>
+        ) : null}
       </div>
 
       {mediaSections.map((section) => (
