@@ -51,9 +51,9 @@ export function buildLocaleSitemap({pages, lang, baseUrl}: {pages: SitemapPage[]
       (page) => `
   <url>
     <loc>${new URL(pagePath(page), baseUrl).toString()}</loc>${page.lastModified ? `\n    <lastmod>${page.lastModified.toISOString()}</lastmod>` : ""}
-    ${buildAlternateLinks(page.slugs, baseUrl)}
     <changefreq>weekly</changefreq>
     <priority>${sitemapPriority(page)}</priority>
+    ${buildAlternateLinks(page.slugs, baseUrl)}
   </url>`
     );
   return `<?xml version="1.0" encoding="UTF-8"?>

@@ -45,6 +45,13 @@ describe("buildLocaleSitemap", () => {
     expect(buildLocaleSitemap({pages: dated, lang: "en", baseUrl})).toMatch(/<\/loc>\s*<lastmod>2026-11-30T20:47:38\.000Z<\/lastmod>/u);
   });
 
+  it("keeps the sitemaps.org elements in schema order, with the hreflang links last", () => {
+    const entry = buildLocaleSitemap({pages: [{lang: "en", slugs: ["home"], lastModified: new Date(0)}], lang: "en", baseUrl});
+    const order = [...entry.matchAll(/<(loc|lastmod|changefreq|priority|xhtml:link)\b/gu)].map((match) => match[1]);
+
+    expect([...new Set(order)]).toEqual(["loc", "lastmod", "changefreq", "priority", "xhtml:link"]);
+  });
+
   it("leaves out lastmod for a page without one", () => {
     expect(buildLocaleSitemap({pages, lang: "en", baseUrl})).not.toContain("<lastmod>");
   });
