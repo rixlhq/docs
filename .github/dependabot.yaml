@@ -9,6 +9,8 @@ updates:
       # Dependabot can't do: bump them with `vp migrate`.
       - dependency-name: "vite-plus"
       - dependency-name: "vite"
+      # Must equal the Vitest that vite-plus bundles: bump with vite-plus.
+      - dependency-name: "@vitest/*"
       # Pinned: an upgrade regenerates the OpenSpec skills (AGENTS.md, Specs).
       - dependency-name: "@fission-ai/openspec"
     groups:
