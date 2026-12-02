@@ -12,7 +12,14 @@ const HOME_SLUG = "home";
 export interface SitemapPage {
   lang: string;
   slugs: string[];
+  lastModified?: Date;
 }
+
+/** The languages that get a sitemap, the default first: the index, the `/$lang/sitemap.xml` route and the prerender list all read it. */
+export const sitemapLanguages: readonly string[] = [
+  i18n.defaultLanguage,
+  ...i18n.languages.filter((lang) => lang !== i18n.defaultLanguage),
+];
 
 function pagePath({lang, slugs}: SitemapPage) {
   return `/${lang}/${slugs.join("/")}`;
@@ -43,10 +50,10 @@ export function buildLocaleSitemap({pages, lang, baseUrl}: {pages: SitemapPage[]
     .map(
       (page) => `
   <url>
-    <loc>${new URL(pagePath(page), baseUrl).toString()}</loc>
-    ${buildAlternateLinks(page.slugs, baseUrl)}
+    <loc>${new URL(pagePath(page), baseUrl).toString()}</loc>${page.lastModified ? `\n    <lastmod>${page.lastModified.toISOString()}</lastmod>` : ""}
     <changefreq>weekly</changefreq>
     <priority>${sitemapPriority(page)}</priority>
+    ${buildAlternateLinks(page.slugs, baseUrl)}
   </url>`
     );
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -54,16 +61,44 @@ export function buildLocaleSitemap({pages, lang, baseUrl}: {pages: SitemapPage[]
 </urlset>`;
 }
 
-/** The default language first, then every translation. */
 export function buildSitemapIndex(baseUrl: URL) {
-  const languages = [i18n.defaultLanguage, ...i18n.languages.filter((lang) => lang !== i18n.defaultLanguage)];
-  const entries = languages.map(
+  const entries = sitemapLanguages.map(
     (lang) => `  <sitemap>\n    <loc>${new URL(localeSitemapPath(lang), baseUrl).toString()}</loc>\n  </sitemap>`
   );
   return `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.join("\n")}
 </sitemapindex>`;
+}
+
+/** A page from the Fumadocs source: `data.type` is the `multiple()` key, `"docs"` for files under `content/`. */
+interface SourcePage {
+  slugs: string[];
+  absolutePath?: string;
+  data: {type?: string};
+}
+
+/** Dates each page that has a file; fails when a content page has no file or no page gets a date, so a broken lookup can't ship an undated sitemap. */
+export async function datePages({
+  pages,
+  lang,
+  lastModified,
+}: {
+  pages: SourcePage[];
+  lang: string;
+  lastModified: (file: string) => Promise<Date | undefined>;
+}): Promise<SitemapPage[]> {
+  const dated = await Promise.all(
+    pages.map(async ({slugs, absolutePath, data}) => {
+      if (data.type === "docs" && !absolutePath)
+        throw new Error(`Content page ${pagePath({lang, slugs})} has no file path, so it can't get a sitemap date.`);
+      return {lang, slugs, lastModified: absolutePath ? await lastModified(absolutePath) : undefined};
+    })
+  );
+  if (dated.length && !dated.some((page) => page.lastModified)) {
+    throw new Error("No page got a sitemap date: the page file paths don't match git's.");
+  }
+  return dated;
 }
 
 export function xmlResponse(body: string) {

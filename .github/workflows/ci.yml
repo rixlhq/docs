@@ -23,6 +23,9 @@ jobs:
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v7
+        with:
+          # Sitemap <lastmod> dates come from git history; a shallow clone fails the build.
+          fetch-depth: 0
 
       - name: ⚙️ Setup Vite+
         uses: voidzero-dev/setup-vp@v1.22.0
