@@ -7,6 +7,7 @@ import {
   createOgPrerenderPages,
   createRedirectPrerenderPages,
   createSitemapPrerenderPages,
+  legacyPrefixRedirects,
   toStaticPages,
 } from "../prerender-pages";
 import {localeSitemapPath, sitemapLanguages} from "../../../src/lib/sitemap-xml.ts";
@@ -49,11 +50,21 @@ describe("collectDocsPrerenderPages", () => {
     const pages = await collectDocsPrerenderPages({contentDir: dir, supportedLanguages: ["en"], defaultLanguage: "en"});
 
     expect(pages).toEqual({
-      docs: ["/en/api/videos/get-videos", "/en/home", "/en/home/guide"],
-      markdown: ["/en/api/videos/get-videos.md", "/en/home.md", "/en/home/guide.md"],
-      og: ["/en/og/api/videos/get-videos/image.png", "/en/og/home/guide/image.png", "/en/og/home/image.png"],
-      llms: ["/en/llms-full.txt", "/en/llms.txt", "/llms-full.txt", "/llms.txt"],
+      docs: ["/api/videos/get-videos", "/home", "/home/guide"],
+      markdown: ["/api/videos/get-videos.md", "/home.md", "/home/guide.md"],
+      og: ["/og/api/videos/get-videos/image.png", "/og/home/guide/image.png", "/og/home/image.png"],
+      llms: ["/llms-full.txt", "/llms.txt"],
+      redirects: ["/", "/api"],
     });
+  });
+
+  it("redirects each translation's root and API index under its prefix", async () => {
+    await file("en/home/index.mdx");
+    await file("de/home/index.mdx");
+
+    const pages = await collectDocsPrerenderPages({contentDir: dir, supportedLanguages: ["en", "de"], defaultLanguage: "en"});
+
+    expect(pages.redirects).toEqual(["/", "/api", "/de", "/de/api"]);
   });
 });
 
@@ -66,12 +77,12 @@ describe("collectDocsPrerenderPages with a partly translated language", () => {
     const pages = await collectDocsPrerenderPages({contentDir: dir, supportedLanguages: ["en", "de"], defaultLanguage: "en"});
 
     expect(pages.docs).toEqual([
+      "/api/videos/get-videos",
       "/de/api/videos/get-videos",
       "/de/home",
       "/de/home/guide",
-      "/en/api/videos/get-videos",
-      "/en/home",
-      "/en/home/guide",
+      "/home",
+      "/home/guide",
     ]);
   });
 });
@@ -82,7 +93,7 @@ describe("collectDocsPrerenderPages with a configured language that has no conte
 
     const pages = await collectDocsPrerenderPages({contentDir: dir, supportedLanguages: ["en", "de"], defaultLanguage: "en"});
 
-    expect(pages.docs).toEqual(["/de/api/videos/get-videos", "/de/home", "/en/api/videos/get-videos", "/en/home"]);
+    expect(pages.docs).toEqual(["/api/videos/get-videos", "/de/api/videos/get-videos", "/de/home", "/home"]);
   });
 });
 
@@ -105,42 +116,49 @@ describe("createSitemapPrerenderPages", () => {
 
 describe("createOgPrerenderPages", () => {
   it("asks for base64 and writes the decoded image to the output folder", async () => {
-    const [page] = createOgPrerenderPages({ogPaths: ["/en/og/home/image.png"], outputDir: dir});
+    const [page] = createOgPrerenderPages({ogPaths: ["/og/home/image.png"], outputDir: dir});
     expect(page?.prerender.headers).toEqual({"x-og-prerender": "base64"});
 
-    await page?.prerender.onSuccess({page: {path: "/en/og/home/image.png"}, html: ` ${Buffer.from("PNG").toString("base64")}\n`});
+    await page?.prerender.onSuccess({page: {path: "/og/home/image.png"}, html: ` ${Buffer.from("PNG").toString("base64")}\n`});
 
-    expect(await fs.readFile(path.join(dir, "en/og/home/image.png"), "utf8")).toBe("PNG");
+    expect(await fs.readFile(path.join(dir, "og/home/image.png"), "utf8")).toBe("PNG");
   });
 });
 
 describe("createRedirectPrerenderPages", () => {
   const html = (target: string) => `<link rel="canonical" href="https://developers.rixl.com${target}">`;
 
-  it("replaces each redirect page with a sorted 307 rule in _redirects", async () => {
+  it("replaces each redirect page with a sorted 307 rule in _redirects, between the static and splat permanent rules", async () => {
     await file("index.html");
-    await file("en/api.html");
-    const [root, api] = createRedirectPrerenderPages({paths: ["/", "/en/api"], outputDir: dir, languages: ["en"]});
+    await file("api.html");
+    const [root, api] = createRedirectPrerenderPages({
+      paths: ["/", "/api"],
+      permanentRedirects: legacyPrefixRedirects("en"),
+      outputDir: dir,
+      languages: ["en"],
+    });
 
-    await api?.prerender.onSuccess({page: {path: "/en/api"}, html: html("/en/api/videos")});
-    await root?.prerender.onSuccess({page: {path: "/"}, html: html("/en/home")});
+    await api?.prerender.onSuccess({page: {path: "/api"}, html: html("/api/videos")});
+    await root?.prerender.onSuccess({page: {path: "/"}, html: html("/home")});
 
-    expect(await fs.readFile(path.join(dir, "_redirects"), "utf8")).toBe("/ /en/home 307\n/en/api /en/api/videos 307\n");
+    expect(await fs.readFile(path.join(dir, "_redirects"), "utf8")).toBe(
+      "/en/sitemap.xml /sitemap-en.xml 301\n/en / 301\n/ /home 307\n/api /api/videos 307\n/api/ /api/videos 307\n/en/* /:splat 301\n"
+    );
     await expect(fs.access(path.join(dir, "index.html"))).rejects.toThrow();
-    await expect(fs.access(path.join(dir, "en/api.html"))).rejects.toThrow();
+    await expect(fs.access(path.join(dir, "api.html"))).rejects.toThrow();
   });
 
   it("keeps a redirect in its language when it lands on a fallback page", async () => {
     await file("de/api.html");
-    const [api] = createRedirectPrerenderPages({paths: ["/de/api"], outputDir: dir, languages: ["en", "de"]});
+    const [api] = createRedirectPrerenderPages({paths: ["/de/api"], permanentRedirects: [], outputDir: dir, languages: ["en", "de"]});
 
-    await api?.prerender.onSuccess({page: {path: "/de/api"}, html: html("/en/api/videos")});
+    await api?.prerender.onSuccess({page: {path: "/de/api"}, html: html("/api/videos")});
 
-    expect(await fs.readFile(path.join(dir, "_redirects"), "utf8")).toBe("/de/api /de/api/videos 307\n");
+    expect(await fs.readFile(path.join(dir, "_redirects"), "utf8")).toBe("/de/api /de/api/videos 307\n/de/api/ /de/api/videos 307\n");
   });
 
   it("fails when the page it landed on has no canonical link", async () => {
-    const [page] = createRedirectPrerenderPages({paths: ["/"], outputDir: dir, languages: ["en"]});
+    const [page] = createRedirectPrerenderPages({paths: ["/"], permanentRedirects: [], outputDir: dir, languages: ["en"]});
     await expect(page?.prerender.onSuccess({page: {path: "/"}, html: "<html></html>"})).rejects.toThrow(
       "Redirect page / has no canonical target"
     );

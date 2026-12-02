@@ -9,6 +9,7 @@ import {cn} from "cn";
 import {m} from "@/paraglide/messages";
 import {locales} from "@/paraglide/runtime";
 import {getFirstPageUrl, isHomeCategory} from "./sidebar-banner";
+import {localizePath, pathLanguage, stripLanguagePrefix} from "@/lib/locale-path";
 
 type Locale = (typeof locales)[number];
 
@@ -54,15 +55,13 @@ interface BuildCrumbsOptions {
 function getSectionCrumb(section: string | undefined, product: string | undefined, lang: string): RawCrumb | null {
   if (!section || section === "home") return null;
   if (section === "sdk" && product) {
-    return {name: "SDK", url: `/${lang}/sdk`};
+    return {name: "SDK", url: localizePath(lang, "/sdk")};
   }
   return null;
 }
 
-function buildCrumbs({pathname, lang, rootName, categoryUrl, items = []}: BuildCrumbsOptions): RawCrumb[] {
-  const segments = pathname.split("/").filter(Boolean);
-  const section = segments[1];
-  const product = segments[2];
+export function buildCrumbs({pathname, lang, rootName, categoryUrl, items = []}: BuildCrumbsOptions): RawCrumb[] {
+  const [section, product] = stripLanguagePrefix(pathname).split("/").filter(Boolean);
 
   const sectionCrumb = getSectionCrumb(section, product, lang);
   const isHome = isHomeCategory(rootName, lang);
@@ -73,7 +72,7 @@ function buildCrumbs({pathname, lang, rootName, categoryUrl, items = []}: BuildC
   );
 
   return [
-    ...(!isHomeSection ? [{name: m.home({}, {locale: lang as Locale}), url: `/${lang}/home`}] : []),
+    ...(!isHomeSection ? [{name: m.home({}, {locale: lang as Locale}), url: localizePath(lang, "/home")}] : []),
     ...(sectionCrumb ? [sectionCrumb] : []),
     ...(!isHome && rootName && rootName !== sectionCrumb?.name ? [{name: rootName, url: categoryUrl}] : []),
     ...filteredItems.map((item) => ({name: item.name, url: item.url})),
@@ -84,12 +83,12 @@ export function DocsBreadcrumb({includeRoot = false, includePage = true, classNa
   const pathname = usePathname();
   const {root} = useTreeContext();
   const items = useBreadcrumb(pathname, root, {includeRoot, includePage});
-  const [_, lang] = pathname.split("/");
+  const lang = pathLanguage(pathname);
 
-  if (!lang || pathname === `/${lang}/home` || pathname === `/${lang}/home/`) return null;
+  if (!lang || pathname === localizePath(lang, "/home") || pathname === localizePath(lang, "/home/")) return null;
 
   const isHome = isHomeCategory(root.name, lang);
-  const categoryUrl = !isHome ? (root.name === "API" ? `/${lang}/api` : getFirstPageUrl(root)) : undefined;
+  const categoryUrl = !isHome ? (root.name === "API" ? localizePath(lang, "/api") : getFirstPageUrl(root)) : undefined;
   const crumbs = buildCrumbs({pathname, lang, rootName: root.name, categoryUrl, items});
 
   if (crumbs.length <= 1) return null;

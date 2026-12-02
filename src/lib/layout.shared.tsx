@@ -6,6 +6,7 @@ import {ThemeToggle} from "@/components/theme-toggle";
 import {FullSearchTrigger, SearchTrigger} from "@/components/search-trigger";
 import {m} from "@/paraglide/messages.js";
 import {locales} from "@/paraglide/runtime";
+import {localizePath} from "@/lib/locale-path";
 
 type Locale = (typeof locales)[number];
 
@@ -44,9 +45,9 @@ function buildPrimaryLink(text: string, url: string) {
 }
 
 function buildNavLinks(lang: string) {
-  const homeUrl = `/${lang}/home`;
-  const sdkUrl = `/${lang}/sdk`;
-  const apiUrl = `/${lang}/api`;
+  const homeUrl = localizePath(lang, "/home");
+  const sdkUrl = localizePath(lang, "/sdk");
+  const apiUrl = localizePath(lang, "/api");
 
   return [
     buildPrimaryLink(m.home({}, {locale: lang as Locale}), homeUrl),
@@ -98,10 +99,10 @@ function footerResourcesSection(lang: string, locale: Locale): FooterSection {
   return {
     title: m.footerResources({}, {locale}),
     links: [
-      {text: m.footerApi({}, {locale}), url: `/${lang}/api`},
-      {text: m.footerDocumentation({}, {locale}), url: `/${lang}/home/getting-started/overview`},
-      {text: m.footerGuides({}, {locale}), url: `/${lang}/home/getting-started/quick-start`},
-      {text: m.footerExamples({}, {locale}), url: `/${lang}/sdk/media-react/examples`},
+      {text: m.footerApi({}, {locale}), url: localizePath(lang, "/api")},
+      {text: m.footerDocumentation({}, {locale}), url: localizePath(lang, "/home/getting-started/overview")},
+      {text: m.footerGuides({}, {locale}), url: localizePath(lang, "/home/getting-started/quick-start")},
+      {text: m.footerExamples({}, {locale}), url: localizePath(lang, "/sdk/media-react/examples")},
     ],
   };
 }
@@ -110,10 +111,10 @@ function footerSupportSection(lang: string, locale: Locale): FooterSection {
   return {
     title: m.footerSupport({}, {locale}),
     links: [
-      {text: m.footerHelpCenter({}, {locale}), url: `/${lang}/help`},
-      {text: m.footerCommunity({}, {locale}), url: `/${lang}/community`},
-      {text: m.footerContact({}, {locale}), url: `/${lang}/contact`},
-      {text: m.footerStatus({}, {locale}), url: `/${lang}/status`},
+      {text: m.footerHelpCenter({}, {locale}), url: localizePath(lang, "/help")},
+      {text: m.footerCommunity({}, {locale}), url: localizePath(lang, "/community")},
+      {text: m.footerContact({}, {locale}), url: localizePath(lang, "/contact")},
+      {text: m.footerStatus({}, {locale}), url: localizePath(lang, "/status")},
     ],
   };
 }
@@ -123,10 +124,10 @@ function footerCompanySection(lang: string, locale: Locale): FooterSection {
     title: m.footerCompany({}, {locale}),
     links: [
       {text: "rixl.com", url: "https://rixl.com"},
-      {text: m.footerAbout({}, {locale}), url: `/${lang}/home/getting-started/overview`},
+      {text: m.footerAbout({}, {locale}), url: localizePath(lang, "/home/getting-started/overview")},
       {text: m.footerBlog({}, {locale}), url: "https://rixl.com/blog"},
       {text: m.footerCareers({}, {locale}), url: "https://rixl.com/careers"},
-      {text: m.footerPrivacy({}, {locale}), url: `/${lang}/home/legal/privacy-policy`},
+      {text: m.footerPrivacy({}, {locale}), url: localizePath(lang, "/home/legal/privacy-policy")},
     ],
   };
 }
@@ -135,10 +136,10 @@ function footerToolsSection(lang: string, locale: Locale): FooterSection {
   return {
     title: m.footerTools({}, {locale}),
     links: [
-      {text: m.footerCli({}, {locale}), url: `/${lang}/home/developer/overview`},
-      {text: m.footerSdk({}, {locale}), url: `/${lang}/sdk`},
-      {text: m.footerIntegrations({}, {locale}), url: `/${lang}/sdk`},
-      {text: m.footerExtensions({}, {locale}), url: `/${lang}/sdk/media-react/examples`},
+      {text: m.footerCli({}, {locale}), url: localizePath(lang, "/home/developer/overview")},
+      {text: m.footerSdk({}, {locale}), url: localizePath(lang, "/sdk")},
+      {text: m.footerIntegrations({}, {locale}), url: localizePath(lang, "/sdk")},
+      {text: m.footerExtensions({}, {locale}), url: localizePath(lang, "/sdk/media-react/examples")},
     ],
   };
 }
@@ -169,8 +170,8 @@ export function FooterSections(lang: string): FooterSection[] {
 export function FooterBottomLinks(lang: string): {text: string; url: string}[] {
   const locale = lang as Locale;
   return [
-    {text: m.footerPrivacyPolicy({}, {locale}), url: `/${lang}/home/legal/privacy-policy`},
-    {text: m.footerTermsOfService({}, {locale}), url: `/${lang}/home/legal/terms-of-service`},
-    {text: m.footerCookiePolicy({}, {locale}), url: `/${lang}/home/legal/cookie-policy`},
+    {text: m.footerPrivacyPolicy({}, {locale}), url: localizePath(lang, "/home/legal/privacy-policy")},
+    {text: m.footerTermsOfService({}, {locale}), url: localizePath(lang, "/home/legal/terms-of-service")},
+    {text: m.footerCookiePolicy({}, {locale}), url: localizePath(lang, "/home/legal/cookie-policy")},
   ];
 }

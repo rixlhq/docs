@@ -1,11 +1,12 @@
+import {localizePath} from "./locale-path.ts";
+
 export const OG_IMAGE_SIZE = {width: 1200, height: 630} as const;
 
-export function getPageImage(slugs: string[], locale?: string) {
+export function getPageImage(slugs: string[], lang: string) {
   const segments = [...slugs, "image.png"];
-  const lang = locale ?? "en";
 
   return {
     segments,
-    url: `/${lang}/og/${segments.join("/")}`,
+    url: localizePath(lang, `/og/${segments.join("/")}`),
   };
 }

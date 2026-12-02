@@ -1,4 +1,5 @@
 import {i18n} from "./i18n.ts";
+import {docsPagePath, localizePath} from "./locale-path.ts";
 
 // Google ignores <priority>; other crawlers read it. The default language
 // outranks every translation, so none of them crawls a copy first.
@@ -8,6 +9,11 @@ const PRIORITY = {
 } as const;
 
 const HOME_SLUG = "home";
+
+// A sitemap may only list URLs under its own folder, so the unprefixed English
+// pages need a sitemap at the root; every other language keeps its own under
+// its prefix.
+const DEFAULT_LANGUAGE_SITEMAP_PATH = `/sitemap-${i18n.defaultLanguage}.xml`;
 
 export interface SitemapPage {
   lang: string;
@@ -22,11 +28,11 @@ export const sitemapLanguages: readonly string[] = [
 ];
 
 function pagePath({lang, slugs}: SitemapPage) {
-  return `/${lang}/${slugs.join("/")}`;
+  return docsPagePath(lang, slugs);
 }
 
 export function localeSitemapPath(lang: string) {
-  return `/${lang}/sitemap.xml`;
+  return lang === i18n.defaultLanguage ? DEFAULT_LANGUAGE_SITEMAP_PATH : localizePath(lang, "/sitemap.xml");
 }
 
 export function sitemapPriority(page: SitemapPage) {

@@ -37,11 +37,11 @@ jobs:
       RAMP: "10,50,100"
       WATCH_MINUTES: 5
       FINAL_WATCH_MINUTES: 15
-      SMOKE_URLS: "https://developers.rixl.com/en/home,https://developers.rixl.com/en/sdk/media-react,https://developers.rixl.com/en/api/analytics/dashboards/get-analytics-v1-dashboard"
+      SMOKE_URLS: "https://developers.rixl.com/home,https://developers.rixl.com/sdk/media-react,https://developers.rixl.com/api/analytics/dashboards/get-analytics-v1-dashboard"
       SMOKE_PREVIEW_SUBDOMAIN: "rixl-d8a.workers.dev"
       # Headless Chromium per check: a page whose scripts all answer 200 can
       # still fail to start, which only a browser sees.
-      BOOT_CHECK_URLS: "https://developers.rixl.com/en/home,https://developers.rixl.com/en/sdk/media-react"
+      BOOT_CHECK_URLS: "https://developers.rixl.com/home,https://developers.rixl.com/sdk/media-react"
       BOOT_CHECK_READY: 'window.__appBooted === true && document.querySelector("main h1") !== null'
       # Proves the page came from the new version, not a fallback to the old.
       BOOT_CHECK_BUILD_ID: "globalThis.SENTRY_RELEASE && globalThis.SENTRY_RELEASE.id"

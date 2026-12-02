@@ -2,6 +2,7 @@ import {createFileRoute, notFound} from "@tanstack/react-router";
 import type {TOCItemType} from "fumadocs-core/toc";
 import {getPageImage} from "@/lib/images";
 import {getBaseUrl} from "@/lib/base-url";
+import {docsPagePath, routeLanguage} from "@/lib/locale-path";
 import {buildDocBreadcrumbs, buildDocPageStructuredData} from "@/lib/structured-data";
 import {getPageMeta, SITE_NAME} from "@/lib/page-meta";
 import {buildSocialMeta} from "@/lib/social-meta";
@@ -20,18 +21,17 @@ import {TableOfContents, TableOfContentsPopover} from "@/components/mdx/toc";
 import {Pagination} from "@/components/mdx/pagination";
 import {ContentSkeleton} from "@/components/mdx/content-skeleton";
 
-export const Route = createFileRoute("/$lang/$")({
+export const Route = createFileRoute("/{-$lang}/$")({
   component: Page,
   loader: async ({params}) => {
     const splat = params._splat ?? "";
     const slugs = splat ? splat.split("/") : [];
-    const data = await loader({data: {slugs, lang: params.lang}}).catch(notFoundIfNotPrerendered);
+    const lang = routeLanguage(params.lang);
+    const data = await loader({data: {slugs, lang}}).catch(notFoundIfNotPrerendered);
     // The tree only depends on lang/section/product: trim page slugs so the
     // static server-function cache stores it once per distinct tree.
     const treeSlugs = slugs.slice(0, slugs[0] === "api" ? 1 : 2);
-    const treeData = await treeLoader({data: {slugs: treeSlugs, lang: params.lang, locale: data.page.locale}}).catch(
-      notFoundIfNotPrerendered
-    );
+    const treeData = await treeLoader({data: {slugs: treeSlugs, lang, locale: data.page.locale}}).catch(notFoundIfNotPrerendered);
     const combined = {...treeData, ...data};
     if (slugs[0] !== "api") {
       void docs.getPage(combined.path)?.preload();
@@ -41,22 +41,23 @@ export const Route = createFileRoute("/$lang/$")({
   head: ({loaderData: _loaderData}) => {
     if (!_loaderData) return {};
     const {page} = _loaderData;
-    const imageUrl = new URL(getPageImage(page.slugs, page.contentLocale).url, getBaseUrl()).toString();
+    const lang = page.contentLocale;
+    const imageUrl = new URL(getPageImage(page.slugs, lang).url, getBaseUrl()).toString();
     const {title, socialTitle, description} = getPageMeta({...page.data, slugs: page.slugs, operation: page.operation});
     const baseUrl = getBaseUrl();
     // A fallback page shows another language's content: name that page as the canonical.
-    const pageUrl = new URL(`/${page.contentLocale}/${page.slugs.join("/")}`, baseUrl).toString();
+    const pageUrl = new URL(docsPagePath(lang, page.slugs), baseUrl).toString();
     const structuredData = buildDocPageStructuredData(
       {
         url: pageUrl,
         title: socialTitle,
         description,
         imageUrl,
-        lang: page.contentLocale,
+        lang,
         isApiReference: page.operation !== undefined,
         breadcrumbs: buildDocBreadcrumbs({
           slugs: page.slugs,
-          lang: page.contentLocale,
+          lang,
           baseUrl,
           pageTitle: socialTitle,
           getTitle: (prefix) => page.ancestorTitles[prefix.join("/")],
@@ -121,7 +122,7 @@ function MdxContent({path, contentLocale}: {path: string; contentLocale: string}
 }
 
 function Page() {
-  const {lang} = Route.useParams();
+  const lang = routeLanguage(Route.useParams().lang);
   const loaderData = Route.useLoaderData() as {
     tree: unknown;
     sectionLinks: {
@@ -183,10 +184,11 @@ function ApiContent({
     };
   };
 }) {
-  const {lang, _splat} = Route.useParams();
+  const params = Route.useParams();
+  const lang = routeLanguage(params.lang);
   if (!apiPage) return null;
-  const pageSlug = _splat ?? "";
-  const markdownPath = pageSlug ? `/${lang}/${pageSlug}.md` : `/${lang}.md`;
+  const pageSlug = params._splat ?? "";
+  const markdownPath = `${docsPagePath(lang, pageSlug ? pageSlug.split("/") : [])}.md`;
   const githubPath = pageSlug ? `content/${page.contentLocale}/${pageSlug}` : `content/${page.contentLocale}`;
 
   return (
@@ -216,9 +218,10 @@ function ApiContent({
 }
 
 function DocsContent({toc, frontmatter, default: MDX, contentLocale}: LoadedDoc & {contentLocale: string}) {
-  const {lang, _splat} = Route.useParams();
-  const pageSlug = _splat ?? "";
-  const markdownPath = pageSlug ? `/${lang}/${pageSlug}.md` : `/${lang}.md`;
+  const params = Route.useParams();
+  const lang = routeLanguage(params.lang);
+  const pageSlug = params._splat ?? "";
+  const markdownPath = `${docsPagePath(lang, pageSlug ? pageSlug.split("/") : [])}.md`;
   const githubPath = pageSlug ? `content/${contentLocale}/${pageSlug}` : `content/${contentLocale}`;
 
   return (

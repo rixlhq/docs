@@ -3,7 +3,7 @@ title: "Feed usage"
 description: "Load vertical Rixl media feeds by feed ID, configure playback, and handle mute and index events."
 ---
 
-Connect the SDK before mounting the feed, as shown in [Installation](/en/sdk/media-react/getting-started/installation).
+Connect the SDK before mounting the feed, as shown in [Installation](/sdk/media-react/getting-started/installation).
 
 ```tsx
 import {Feed} from "@rixl/media-react/feed";
@@ -32,4 +32,4 @@ export function MediaFeed() {
 
 Published SDK components use Rixl data loading. Direct `posts` and custom `onFetchMore` inputs are private development shortcuts and do not replace SDK pagination in npm builds. The removed `creatorId` and `startPostId` props had no effect; select the appropriate feed using `feedId`.
 
-See [Feed props](/en/sdk/media-react/feed-component/props-reference) for configuration and event details.
+See [Feed props](/sdk/media-react/feed-component/props-reference) for configuration and event details.

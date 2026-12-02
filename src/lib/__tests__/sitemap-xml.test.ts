@@ -40,23 +40,23 @@ describe("sitemapPriority", () => {
 describe("buildLocaleSitemap", () => {
   it("lists only that language's pages, without the redirecting site root", () => {
     expect(locs(buildLocaleSitemap({pages, lang: "en", baseUrl}))).toEqual([
-      "https://developers.rixl.com/en/home",
-      "https://developers.rixl.com/en/home/billing/overview",
+      "https://developers.rixl.com/home",
+      "https://developers.rixl.com/home/billing/overview",
     ]);
   });
 
   it("links a page only to the languages that have it", () => {
-    expect(alternates(buildLocaleSitemap({pages, lang: "en", baseUrl}), "/en/home")).toEqual([
-      ["en", "https://developers.rixl.com/en/home"],
-      ["x-default", "https://developers.rixl.com/en/home"],
+    expect(alternates(buildLocaleSitemap({pages, lang: "en", baseUrl}), "/home")).toEqual([
+      ["en", "https://developers.rixl.com/home"],
+      ["x-default", "https://developers.rixl.com/home"],
     ]);
   });
 
   it("links a translation to its original and x-default", () => {
     expect(alternates(buildLocaleSitemap({pages, lang: "de", baseUrl}), "/de/home/billing/overview")).toEqual([
-      ["en", "https://developers.rixl.com/en/home/billing/overview"],
+      ["en", "https://developers.rixl.com/home/billing/overview"],
       ["de", "https://developers.rixl.com/de/home/billing/overview"],
-      ["x-default", "https://developers.rixl.com/en/home/billing/overview"],
+      ["x-default", "https://developers.rixl.com/home/billing/overview"],
     ]);
   });
 
@@ -67,7 +67,7 @@ describe("buildLocaleSitemap", () => {
 
   it("points x-default at the default language", () => {
     expect(buildLocaleSitemap({pages, lang: "en", baseUrl})).toContain(
-      'hreflang="x-default" href="https://developers.rixl.com/en/home/billing/overview"'
+      'hreflang="x-default" href="https://developers.rixl.com/home/billing/overview"'
     );
   });
 
@@ -107,6 +107,10 @@ describe("buildSitemapIndex", () => {
   it("gives its entries no lastmod", () => {
     expect(buildSitemapIndex(baseUrl)).not.toContain("<lastmod>");
   });
+
+  it("puts the default language's sitemap at the root", () => {
+    expect(locs(buildSitemapIndex(baseUrl))[0]).toBe("https://developers.rixl.com/sitemap-en.xml");
+  });
 });
 
 describe("datePages", () => {
@@ -131,7 +135,7 @@ describe("datePages", () => {
   it("fails on a content page without a file path", async () => {
     const pages = [{slugs: ["home"], data: {type: "docs"}}];
 
-    await expect(datePages({pages, lang: "en", lastModified})).rejects.toThrow(/\/en\/home has no file path/u);
+    await expect(datePages({pages, lang: "en", lastModified})).rejects.toThrow(/page \/home has no file path/u);
   });
 
   it("dates a page by its file whatever its source key", async () => {

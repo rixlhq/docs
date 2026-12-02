@@ -10,7 +10,7 @@
 - Fallback pages are prerendered under each configured language and language folder, so the links that language's navigation shows don't 404.
 - A fallback page's title, description, body and table-of-contents entries carry `lang` for the language of its content; interface strings inside them keep the interface language.
 - The build's link check accepts links to fallback pages.
-- A prerendered redirect route keeps its language when it lands on a fallback page (`/de/api` redirects to `/de/api/...`, not `/en/api/...`).
+- A prerendered redirect route keeps its language when it lands on a fallback page (`/de/api` redirects to `/de/api/...`, not the English `/api/...`).
 
 ## Capabilities
 
@@ -31,6 +31,6 @@ None.
 
 ## Acceptance
 
-- With content `en/a`, `en/b`, `de/a`, the German sitemap lists `/de/a` only, and `/en/b` has no `de` alternate.
-- `/de/b` has a canonical link to `/en/b`; `/de/a` keeps its own.
+- With content `en/a`, `en/b`, `de/a`, the German sitemap lists `/de/a` only, and `/b` has no `de` alternate.
+- `/de/b` has a canonical link to `/b`, the unprefixed English URL; `/de/a` keeps its own.
 - With only `en` configured, `dist/client/en/sitemap.xml` and every page's canonical are unchanged.
