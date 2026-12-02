@@ -4,6 +4,7 @@ import {getPageImage} from "@/lib/images";
 import {getBaseUrl} from "@/lib/base-url";
 import {buildDocBreadcrumbs, buildDocPageStructuredData} from "@/lib/structured-data";
 import {getPageMeta, SITE_NAME} from "@/lib/page-meta";
+import {buildSocialMeta} from "@/lib/social-meta";
 import {DocsBody, DocsDescription, DocsPage, DocsTitle} from "fumadocs-ui/page";
 import SharedLayout from "@/components/layout/shared/shared-layout";
 import {getMDXComponents} from "@/components/mdx-components";
@@ -68,14 +69,7 @@ export const Route = createFileRoute("/$lang/$")({
         {title},
         {name: "description", content: description},
         {name: "application-name", content: SITE_NAME},
-        {property: "og:title", content: socialTitle},
-        {property: "og:description", content: description},
-        {property: "og:image", content: imageUrl},
-        {property: "og:site_name", content: SITE_NAME},
-        {name: "twitter:card", content: "summary_large_image"},
-        {name: "twitter:title", content: socialTitle},
-        {name: "twitter:description", content: description},
-        {name: "twitter:image", content: imageUrl},
+        ...buildSocialMeta({socialTitle, description, imageUrl, pageUrl}),
       ],
       // Also read at build time to turn prerendered redirect routes into real
       // HTTP redirects (see createRedirectPrerenderPages).

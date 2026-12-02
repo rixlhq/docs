@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import type {CSSProperties, ReactElement, ReactNode} from "react";
 import ImageResponse from "@takumi-rs/image-response";
 import path from "node:path";
+import {OG_IMAGE_SIZE} from "@/lib/images";
 
 interface GenerateProps {
   title: string;
@@ -36,8 +37,7 @@ export async function generateOGImage(page: PageData, options?: OGImageOptions):
   const description = page.data.description;
 
   const imageOptions = {
-    width: 1200,
-    height: 630,
+    ...OG_IMAGE_SIZE,
     format: "png" as const,
     fonts: [
       {
