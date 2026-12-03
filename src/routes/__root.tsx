@@ -7,6 +7,7 @@ import {Provider} from "@/components/layout/shared/provider.tsx";
 import {Body} from "@/components/layout/shared/layout-client.tsx";
 import {BOOT_RECOVERY_SCRIPT} from "@/lib/boot-recovery";
 import {startChunkRecovery} from "@/lib/chunk-recovery";
+import {ARD_MANIFEST_PATH} from "@/lib/ard";
 import {getBaseUrl} from "@/lib/base-url";
 import {buildSiteStructuredData} from "@/lib/structured-data";
 
@@ -26,6 +27,7 @@ export const Route = createRootRoute({
       {rel: "apple-touch-icon", href: "/apple-icon.png", sizes: "180x180"},
       {rel: "mask-icon", href: "/mask-icon.svg", color: "#000000"},
       {rel: "manifest", href: "/manifest.json"},
+      {rel: "ard", href: new URL(ARD_MANIFEST_PATH, getBaseUrl()).toString()},
       {rel: "stylesheet", href: appCss},
     ],
     // First, so it is listening before any startup script can fail to load:
