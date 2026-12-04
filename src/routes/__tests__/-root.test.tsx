@@ -21,7 +21,7 @@ vi.mock("@/components/layout/shared/provider.tsx", () => ({Provider: ({children}
 vi.mock("@/components/layout/shared/layout-client.tsx", () => ({Body: ({children}: {children: ReactNode}) => children}));
 
 type RootOptions = {
-  head: () => {scripts: {children?: string}[]};
+  head: () => {scripts: {children?: string}[]; links: {rel: string; href?: string}[]};
   shellComponent: (props: {children: ReactNode}) => ReactNode;
 };
 
@@ -59,5 +59,11 @@ describe("root route", {timeout: COLD_IMPORT_TIMEOUT_MS}, () => {
     silence.mockRestore();
 
     expect(startChunkRecovery).toHaveBeenCalledOnce();
+  });
+
+  it("links every page to the ARD manifest", async () => {
+    const {head} = await freshRoot();
+
+    expect(head().links).toContainEqual({rel: "ard", href: "https://developers.rixl.com/.well-known/ard.json"});
   });
 });
