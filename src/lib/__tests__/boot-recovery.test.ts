@@ -4,6 +4,35 @@ import {afterEach, describe, expect, it, vi} from "vite-plus/test";
 import {BOOT_RECOVERY_SCRIPT, buildBootRecoveryScript, installBootRecovery, reportBootFailure} from "../boot-recovery";
 import {RELOAD_COOLDOWN_MS} from "../chunk-recovery";
 
+interface StrykerNamespace {
+  activeMutant?: string;
+  hitCount?: number;
+  hitLimit?: number;
+  currentTestId?: string;
+  mutantCoverage?: {static: Record<string, number>; perTest: Record<string, Record<string, number>>};
+}
+
+// Stryker's instrumentation helpers, which serialization strips from the vm context.
+function strykerVmShims() {
+  const ns = (globalThis as {__stryker__?: StrykerNamespace}).__stryker__;
+  if (!ns) return {};
+  return {
+    stryMutAct_9fa48: (id: string) => {
+      if (ns.activeMutant !== id) return false;
+      // hitLimit is set only alongside hitCount; undefined means no limit, as in Stryker's helper.
+      if (ns.hitCount !== undefined && ++ns.hitCount > (ns.hitLimit ?? Number.POSITIVE_INFINITY)) {
+        throw new Error(`Stryker: Hit count limit reached (${ns.hitCount})`);
+      }
+      return true;
+    },
+    stryCov_9fa48: (...ids: string[]) => {
+      const coverage = (ns.mutantCoverage ??= {static: {}, perTest: {}});
+      const hits = ns.currentTestId ? (coverage.perTest[ns.currentTestId] ??= {}) : coverage.static;
+      for (const id of ids) hits[id] = (hits[id] ?? 0) + 1;
+    },
+  };
+}
+
 function memoryStorage(): Storage {
   const values = new Map<string, string>();
   return {
@@ -477,7 +506,16 @@ describe("boot-failure report to Sentry", () => {
   it("drops URL query values the same way in the copy serialized into the page", () => {
     const send = vi.fn();
     // The inline script carries reportBootFailure's source alone, with nothing from this module in scope.
-    const serialized = runInNewContext(`(${reportBootFailure.toString()})`, {URL, Date, Math, JSON, globalThis, location, navigator});
+    const serialized = runInNewContext(`(${reportBootFailure.toString()})`, {
+      ...strykerVmShims(),
+      URL,
+      Date,
+      Math,
+      JSON,
+      globalThis,
+      location,
+      navigator,
+    });
 
     serialized(
       sentry,
@@ -532,6 +570,7 @@ describe("boot-failure report to Sentry", () => {
         location: {reload, origin: location.origin, pathname: "/login"},
       };
       runInNewContext(buildBootRecoveryScript(sentry), {
+        ...strykerVmShims(),
         window: fakeWindow,
         document,
         HTMLScriptElement,
@@ -572,6 +611,7 @@ describe("BOOT_RECOVERY_SCRIPT", () => {
       __appBooted: false,
     };
     const sandbox = {
+      ...strykerVmShims(),
       window: fakeWindow,
       document,
       HTMLScriptElement,
