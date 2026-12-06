@@ -19,8 +19,11 @@ set -euo pipefail
 
 # DOCS DIVERGENCE from rixlhq/github-actions: docs.rixl.com ignores the
 # override header for HTML, so checks go to the new version's preview URL.
+# With one version deployed (first deploy, 100%) the real host is checked
+# instead, as upstream does since its 4973630.
 target() {
-  local url="$1"
+  local url="$1" label="$2"
+  case "${label}" in "100%" | "first deploy") echo "${url}"; return ;; esac
   [ -n "${SMOKE_PREVIEW_SUBDOMAIN:-}" ] || { echo "${url}"; return; }
   echo "https://${NEW_VERSION_ID:0:8}-${WORKER}.${SMOKE_PREVIEW_SUBDOMAIN}$(sed -E 's|https?://[^/]+||' <<<"${url}")"
 }
@@ -112,7 +115,7 @@ smoke() {
   local failed=""
   [ -n "${SMOKE_URLS}" ] || echo "::warning::no smoke urls configured, skipping the curl checks"
   for url in ${SMOKE_URLS//,/ }; do
-    url=$(target "${url}")
+    url=$(target "${url}" "${label}")
     echo "smoke ${label}: ${url}"
     body=$(curl -s --max-time 15 -o /dev/null -w '%{http_code}' -H "${OVERRIDE_HEADER}" "${url}") || failed=1
     if [ "${body}" != "200" ]; then
@@ -156,7 +159,7 @@ smoke() {
   done
   if [ -n "${BOOT_CHECK_URLS:-}" ]; then
     local boot_urls=()
-    for url in ${BOOT_CHECK_URLS//,/ }; do boot_urls+=("$(target "${url}")"); done
+    for url in ${BOOT_CHECK_URLS//,/ }; do boot_urls+=("$(target "${url}" "${label}")"); done
     echo "boot check ${label}: ${boot_urls[*]}"
     node "$(dirname "$0")/boot-check.cjs" "${boot_urls[@]}" || failed=1
   fi

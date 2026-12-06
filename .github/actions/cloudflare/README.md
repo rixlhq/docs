@@ -12,8 +12,11 @@ intended differences:
 
 - `scripts/rollout/run.sh` and `test/rollout-run.test.sh`: the block marked
   `DOCS DIVERGENCE`, which checks the version's preview URL instead of sending
-  the version-override header (developers.rixl.com ignores the header for HTML). Once
-  upstream accepts that as an input, delete the block and re-copy.
+  the version-override header (developers.rixl.com ignores the header for HTML).
+  Its first-deploy and 100% handling (the real host) matches upstream's
+  `target()` as of `4973630`. Upstream now takes the preview URL as the
+  `smoke-preview-subdomain` input, so the block can go at the next full
+  re-copy.
 - **Ahead of upstream `main`:** three fixes not yet in rixlhq/github-actions
   `main`. Re-copying these files from `main` before they merge there removes
   the fixes:

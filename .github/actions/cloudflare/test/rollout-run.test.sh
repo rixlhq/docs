@@ -59,7 +59,7 @@ CURL
   touch "${dir}/sleep.log" "${dir}/wrangler.log"
   chmod +x "${dir}/bin/"*
   STUB_DIR="${dir}" STUB_FAIL_AT="${fail_at}" \
-    PATH="${dir}/bin:${PATH}" WORKER=app TAG=newtag OLD_TAG=oldtag NEW_VERSION_ID=NEW OLD_VERSION_ID="${STUB_OLD-OLD}" \
+    PATH="${dir}/bin:${PATH}" WORKER=app TAG=newtag OLD_TAG=oldtag NEW_VERSION_ID="${STUB_NEW-NEW}" OLD_VERSION_ID="${STUB_OLD-OLD}" \
     RAMP="10,50,100" WATCH_MINUTES=10 FINAL_WATCH_MINUTES=30 SMOKE_URLS="https://app.test/" \
     SENTRY_PROJECT="${SENTRY_PROJECT_UNDER_TEST-dashboard}" \
     BOOT_CHECK_URLS="${BOOT_UNDER_TEST-}" \
@@ -153,6 +153,27 @@ STUB_BAD_TYPE="https://NEW-app.preview.test/main.js" SMOKE_PREVIEW_SUBDOMAIN=pre
 WANT_LOG="boot check 0%: https://NEW-app.preview.test/en/home" SMOKE_PREVIEW_SUBDOMAIN=preview.test \
   BOOT_UNDER_TEST="https://app.test/en/home" \
   scenario "preview subdomain: the boot check uses the preview URL" \
+  "0 | rollout newtag: 100% | 50m" "none" "exit 0"
+# Cloudflare names a version's preview host after the first 8 characters of
+# its id (3662e1c3-rixl-docs.rixl-d8a.workers.dev for 3662e1c3-…).
+WANT_LOG="smoke 0%: https://3662e1c3-app.preview.test/" SMOKE_PREVIEW_SUBDOMAIN=preview.test \
+  STUB_NEW=3662e1c3-5b7a-4f0e-9d21-8c4b2a6e1f90 \
+  scenario "preview subdomain: the host carries the version id's first 8 characters" \
+  "0 | rollout newtag: 100% | 50m" "none" "exit 0"
+# With one version serving, the real host is the version under test.
+WANT_LOG="smoke first deploy: https://app.test/" SMOKE_PREVIEW_SUBDOMAIN=preview.test STUB_OLD="" \
+  scenario "first deploy with a preview subdomain: the page check uses the real host" \
+  "0 | first deploy newtag | 0m" "none" "exit 0"
+WANT_LOG="boot check first deploy: https://app.test/en/home" SMOKE_PREVIEW_SUBDOMAIN=preview.test STUB_OLD="" \
+  BOOT_UNDER_TEST="https://app.test/en/home" \
+  scenario "first deploy with a preview subdomain: the boot check uses the real host" \
+  "0 | first deploy newtag | 0m" "none" "exit 0"
+WANT_LOG="smoke 100%: https://app.test/" SMOKE_PREVIEW_SUBDOMAIN=preview.test \
+  scenario "at 100% with a preview subdomain: the page check uses the real host" \
+  "0 | rollout newtag: 100% | 50m" "none" "exit 0"
+WANT_LOG="boot check 100%: https://app.test/en/home" SMOKE_PREVIEW_SUBDOMAIN=preview.test \
+  BOOT_UNDER_TEST="https://app.test/en/home" \
+  scenario "at 100% with a preview subdomain: the boot check uses the real host" \
   "0 | rollout newtag: 100% | 50m" "none" "exit 0"
 
 [ "${failures}" -eq 0 ] || { echo "${failures} failed"; exit 1; }
