@@ -2,9 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rixl-docs",
   "compatibility_date": "2026-03-01",
-  // Runs first for every request: it serves Markdown on Accept: text/markdown,
-  // and turns a missing hashed asset into an uncached 404 instead of the
-  // cached 404 page. A path excluded here would skip it on a miss as well.
+  // Runs first for page URLs only, where it serves Markdown on
+  // Accept: text/markdown. The excluded folders hold only files with an
+  // extension, which the Worker would pass straight through, so they skip it
+  // and cost no Worker requests. A missing file there gets the 404 page, which
+  // the rixl.com zone Transform Rule "Hashed asset misses are never cached"
+  // marks no-store for /static/ and /assets/.
   "main": "src/worker/index.ts",
   "compatibility_flags": ["assets_navigation_has_no_effect"],
   "preview_urls": true,
@@ -13,7 +16,7 @@
     "binding": "ASSETS",
     "directory": "./dist/client",
     "not_found_handling": "404-page",
-    "run_worker_first": true,
+    "run_worker_first": ["/*", "!/static/*", "!/assets/*", "!/__tsr/*", "!/og/*", "!/images/*"],
   },
   "routes": [
     {
