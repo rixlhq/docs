@@ -107,15 +107,10 @@ function footerResourcesSection(lang: string, locale: Locale): FooterSection {
   };
 }
 
-function footerSupportSection(lang: string, locale: Locale): FooterSection {
+function footerSupportSection(locale: Locale): FooterSection {
   return {
     title: m.footerSupport({}, {locale}),
-    links: [
-      {text: m.footerHelpCenter({}, {locale}), url: localizePath(lang, "/help")},
-      {text: m.footerCommunity({}, {locale}), url: localizePath(lang, "/community")},
-      {text: m.footerContact({}, {locale}), url: localizePath(lang, "/contact")},
-      {text: m.footerStatus({}, {locale}), url: localizePath(lang, "/status")},
-    ],
+    links: [{text: m.footerHelpCenter({}, {locale}), url: "https://rixl.com/support", external: true}],
   };
 }
 
@@ -160,7 +155,7 @@ export function FooterSections(lang: string): FooterSection[] {
   const locale = lang as Locale;
   return [
     footerResourcesSection(lang, locale),
-    footerSupportSection(lang, locale),
+    footerSupportSection(locale),
     footerCompanySection(lang, locale),
     footerToolsSection(lang, locale),
     footerCommunitySection(locale),
