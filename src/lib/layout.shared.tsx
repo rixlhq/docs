@@ -34,17 +34,17 @@ type SectionLinks = {
   api: string;
 };
 
-function buildPrimaryLink(text: string, url: string) {
+function buildPrimaryLink(text: string, section: string, url = section) {
   return {
     text,
     url,
     on: "nav" as const,
     active: "nested-url" as const,
-    activeSubfolders: [url],
+    activeSubfolders: [section],
   };
 }
 
-function buildNavLinks(lang: string) {
+function buildNavLinks(lang: string, sectionLinks?: SectionLinks) {
   const homeUrl = localizePath(lang, "/home");
   const sdkUrl = localizePath(lang, "/sdk");
   const apiUrl = localizePath(lang, "/api");
@@ -52,7 +52,7 @@ function buildNavLinks(lang: string) {
   return [
     buildPrimaryLink(m.home({}, {locale: lang as Locale}), homeUrl),
     buildPrimaryLink(m.sdk({}, {locale: lang as Locale}), sdkUrl),
-    buildPrimaryLink(m.api({}, {locale: lang as Locale}), apiUrl),
+    buildPrimaryLink(m.api({}, {locale: lang as Locale}), apiUrl, sectionLinks?.api),
     {
       type: "button" as const,
       on: "nav" as const,
@@ -73,10 +73,11 @@ function buildNavLinks(lang: string) {
   ];
 }
 
-function baseOptionsWithSectionLinks(lang: string, _sectionLinks?: SectionLinks): BaseLayoutProps {
+function baseOptionsWithSectionLinks(lang: string, sectionLinks?: SectionLinks): BaseLayoutProps {
   return {
     nav: {
       title: <LogoWide className="h-8 fill-black dark:invert" />,
+      url: localizePath(lang, "/home"),
       transparentMode: "top",
     },
     themeSwitch: {
@@ -91,7 +92,7 @@ function baseOptionsWithSectionLinks(lang: string, _sectionLinks?: SectionLinks)
       },
     },
     // see https://fumadocs.dev/docs/ui/navigation/links
-    links: buildNavLinks(lang),
+    links: buildNavLinks(lang, sectionLinks),
   };
 }
 
@@ -144,7 +145,7 @@ function footerCommunitySection(locale: Locale): FooterSection {
     title: m.footerCommunity({}, {locale}),
     links: [
       {text: "X", url: "https://x.com/rixlcloud", external: true, Icon: XIcon},
-      {text: "Discord", url: "https://discord.gg/GZr8G3KgcH", external: true, Icon: DiscordIcon},
+      {text: "Discord", url: "https://discord.com/invite/GZr8G3KgcH", external: true, Icon: DiscordIcon},
       {text: "YouTube", url: "https://youtube.com/@rixlcloud", external: true, Icon: YoutubeIcon},
       {text: "GitHub", url: "https://github.com/rixlhq", external: true, Icon: GithubIcon},
     ],
