@@ -10,6 +10,7 @@ export type LlmsIndexPage = {
 const SECTIONS = [
   {slug: "home", title: "Guides"},
   {slug: "sdk", title: "SDKs"},
+  {slug: "mcp", title: "MCP"},
   {slug: "api", title: "API reference"},
 ] as const;
 

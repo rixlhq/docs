@@ -1,0 +1,296 @@
+---
+title: RIXL Media Cloud MCP Server
+description: Connect Claude Code, Cursor, VS Code, Codex, ChatGPT, and Agent Skills to RIXL Media Cloud over Streamable HTTP.
+---
+
+import {Callout, Card, Columns} from "@/snippets";
+import {Step, Steps} from "fumadocs-ui/components/steps";
+
+Connect AI coding assistants and chat clients directly to **RIXL Media Cloud** using the Model Context Protocol (MCP). With the hosted Rixl MCP server, your assistant can inspect video and image uploads, check HLS transcoding status, analyze viewer drop-off and engagement, browse social feeds, and audit team access or project usage from natural-language prompts.
+
+## Server Overview
+
+| Property           | Value                          |
+| ------------------ | ------------------------------ |
+| **MCP Endpoint**   | `https://api.rixl.com/mcp`     |
+| **Transport**      | Streamable HTTP                |
+| **Authentication** | `X-API-Key` HTTP header        |
+| **Rate Limit**     | 120 requests per minute        |
+| **Agent Skill**    | `npx skills add rixlhq/skills` |
+
+<Callout type="warning" title="Keep API Keys Private">
+  Store your Rixl API key in environment variables or your client's secret prompt rather than committing keys to shared repository files.
+  Responses returned by the MCP server are sent to your configured AI model provider.
+</Callout>
+
+## Setup
+
+<Steps>
+  <Step>
+    **Create an API Key**
+
+    Open your project in the [Rixl Dashboard](https://dash.rixl.com/settings/api-keys) under **Settings → API Keys** and create a key scoped to the permissions your assistant needs. See [API Keys](/home/developer/api-keys) for creation and rotation details.
+
+  </Step>
+
+  <Step>
+    **Connect Your Client**
+
+    Choose one of the client configurations below to connect to `https://api.rixl.com/mcp` with your `X-API-Key` header.
+
+  </Step>
+
+  <Step>
+    **Install the Rixl Agent Skill (Optional)**
+
+    Install the `rixl` skill with `npx skills add rixlhq/skills` so compatible agents already know Rixl's operation catalog, pagination styles, and parameter format without extra searches.
+
+  </Step>
+</Steps>
+
+## Client Configurations
+
+### Claude Code
+
+Add the Rixl MCP server using the Claude Code CLI:
+
+```bash
+claude mcp add --transport http rixl https://api.rixl.com/mcp \
+  --header "X-API-Key: YOUR_RIXL_API_KEY"
+```
+
+Or add a project-level `.mcp.json` file that reads your key from the `RIXL_API_KEY` environment variable:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "rixl": {
+      "type": "http",
+      "url": "https://api.rixl.com/mcp",
+      "headers": {
+        "X-API-Key": "${RIXL_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+You can also install both the MCP server and the `rixl` skill together via the Claude Code plugin marketplace:
+
+```text
+/plugin marketplace add rixlhq/skills
+/plugin install rixl@rixl
+```
+
+### Cursor
+
+Create `.cursor/mcp.json` in your project (or `~/.cursor/mcp.json` globally):
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "rixl": {
+      "url": "https://api.rixl.com/mcp",
+      "headers": {
+        "X-API-Key": "${RIXL_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+To add it from the Cursor UI instead:
+
+1. Open **Cursor Settings → Tools & MCP → New MCP Server**.
+2. Paste the `mcpServers.rixl` configuration above and save, or import `https://github.com/rixlhq/skills` under **Plugins & MCPs → New marketplace → Import from a repository**.
+3. If using the plugin, set `RIXL_API_KEY` under **Plugins → Configure** and reload the window.
+
+### VS Code
+
+Add `.vscode/mcp.json` to your workspace so VS Code prompts securely for your API key:
+
+```json title=".vscode/mcp.json"
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "rixl-api-key",
+      "description": "Rixl API Key",
+      "password": true
+    }
+  ],
+  "servers": {
+    "rixl": {
+      "type": "http",
+      "url": "https://api.rixl.com/mcp",
+      "headers": {
+        "X-API-Key": "${input:rixl-api-key}"
+      }
+    }
+  }
+}
+```
+
+### Codex
+
+Export your API key and register the server with the Codex CLI:
+
+```bash
+export RIXL_API_KEY="YOUR_RIXL_API_KEY"
+codex mcp add rixl --url https://api.rixl.com/mcp
+```
+
+Then configure the `X-API-Key` environment header in `~/.codex/config.toml`:
+
+```toml title="~/.codex/config.toml"
+[mcp_servers.rixl]
+url = "https://api.rixl.com/mcp"
+env_http_headers = { "X-API-Key" = "RIXL_API_KEY" }
+```
+
+To install the Codex plugin with the bundled skill instead:
+
+```bash
+codex plugin marketplace add rixlhq/skills
+codex plugin add rixl@rixl
+```
+
+### ChatGPT
+
+Connect RIXL Media Cloud to ChatGPT using a Custom MCP connector under **Settings → Apps & Connectors**:
+
+1. Create a new connector named **Rixl**.
+2. Set the **MCP Server URL** to `https://api.rixl.com/mcp`.
+3. Configure custom header authentication with header name `X-API-Key` and your Rixl API key as the value.
+
+### Agent Skill
+
+Install the open [Rixl Agent Skill](https://github.com/rixlhq/skills) into any compatible coding agent:
+
+```bash
+npx skills add rixlhq/skills
+```
+
+The skill documents Rixl's domain map, common operation IDs, flat dotted parameter keys (`pagination.limit`, `range.start`, `range.end`), pagination styles, and RFC 3339 UTC time range rules so agents resolve queries in fewer steps.
+
+## Tool Reference
+
+The Rixl MCP server exposes two tools (`search_endpoints` and `call`) instead of registering one tool per API route. This keeps your model's context compact until a specific operation is needed.
+
+### `search_endpoints`
+
+Find Rixl API operations by keyword before calling them. Matching drops filler words and supports common media synonyms such as `movies` for videos, `photos` for images, and `captions` for subtitles.
+
+| Parameter | Type      | Required | Description                                                                                                   |
+| --------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------- |
+| `query`   | `string`  | Yes      | Keywords matched against operation ID, path, and tag. Avoid empty queries, which return every endpoint.       |
+| `limit`   | `integer` | No       | Maximum matches to return (default `10`, max `100`). Full parameter lists are included for the top 5 matches. |
+
+Example tool input:
+
+```json
+{
+  "query": "list videos",
+  "limit": 5
+}
+```
+
+Example match:
+
+```json
+{
+  "matches": [
+    {
+      "operation": "ListVideos",
+      "operation_id": "videos.v1.VideoService.ListVideos",
+      "method": "GET",
+      "path": "/media/v1/projects/{project_id}/videos",
+      "tag": "Videos",
+      "params": [
+        {
+          "name": "project_id",
+          "in": "path",
+          "required": true,
+          "type": "string"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### `call`
+
+Run a Rixl API operation using an `operation_id` returned by `search_endpoints`.
+
+| Parameter   | Type     | Required | Description                                                                                                 |
+| ----------- | -------- | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `operation` | `string` | Yes      | Full `operation_id` (such as `videos.v1.VideoService.ListVideos`) or unambiguous short name (`ListVideos`). |
+| `args`      | `object` | No       | Path and query parameters keyed flat by parameter name.                                                     |
+
+Example tool input:
+
+```json
+{
+  "operation": "videos.v1.VideoService.ListVideos",
+  "args": {
+    "project_id": "YOUR_PROJECT_ID",
+    "pagination.limit": 10
+  }
+}
+```
+
+<Callout type="info" title="Parameter and Response Conventions">
+  <ul>
+    <li>
+      <strong>Flat keys:</strong> Pass dotted parameters such as <code>pagination.limit</code>, <code>pagination.offset</code>,{" "}
+      <code>range.start</code>, and <code>range.end</code> as literal top-level keys inside <code>args</code>, not nested objects.
+    </li>
+    <li>
+      <strong>Organization scope:</strong> <code>org_id</code> defaults to your API key's organization; omit it unless targeting a specific
+      organization your credentials allow.
+    </li>
+    <li>
+      <strong>Response truncation:</strong> Payloads larger than 32 KiB (32,768 bytes) are truncated cleanly with a note to paginate or
+      narrow your query.
+    </li>
+  </ul>
+</Callout>
+
+### Available Domains
+
+| Domain                 | Covered Resources                                                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Media**              | Videos, video conversion, audio tracks, chapters, subtitles, languages, images, image conversion, batch uploads, webhooks |
+| **Content**            | Projects, social feeds, posts                                                                                             |
+| **Analytics**          | Dashboards, events, video analytics, image analytics, post analytics, feed analytics, funnels, heatmaps, realtime         |
+| **Billing**            | Plans, subscriptions, invoices, metered usage, payments, sales                                                            |
+| **Account & Access**   | Users, organizations, memberships, invitations, access policies, custom domains                                           |
+| **Platform & Support** | API keys, client credentials, activity audit logs, support tickets, support chat                                          |
+
+## RIXL Media Cloud Prompt Examples
+
+Try these prompts once your client is connected:
+
+- **Video and image uploads:** "List the 10 most recent videos and images uploaded to our production project, along with their formats, subtitles, and audio tracks."
+- **HLS transcoding and streaming status:** "Check the video conversion status and quality tiers for our newest uploads and tell me which HLS streams are ready for playback."
+- **Viewer drop-off and engagement analytics:** "What were our top 5 videos this month by views, and where do viewers drop off most in our onboarding walkthrough video?"
+- **Social feeds:** "Show all social feeds in our project, the latest 5 posts in each feed, and their engagement metrics."
+- **Team members and project usage:** "List our organization members and their assigned access policies, and compare current storage and bandwidth usage against our subscription plan limits."
+
+## Related
+
+<Columns cols={2}>
+  <Card title="API Keys & Authentication" href="/home/developer/api-keys" icon="key">
+    Create, scope, and rotate X-API-Key credentials for MCP and REST API requests.
+  </Card>
+  <Card title="REST API Reference" href="/api" icon="file-text">
+    Explore all RIXL Media Cloud endpoints, parameters, and response schemas.
+  </Card>
+  <Card title="Developer Platform Overview" href="/home/developer/overview" icon="code">
+    Compare REST APIs, MCP tooling, and frontend media SDKs.
+  </Card>
+  <Card title="Rixl Agent Skill" href="https://github.com/rixlhq/skills" icon="terminal">
+    Source repository for the Rixl Agent Skill and plugin bundles.
+  </Card>
+</Columns>

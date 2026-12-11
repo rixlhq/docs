@@ -48,11 +48,13 @@ function buildNavLinks(lang: string, sectionLinks?: SectionLinks) {
   const homeUrl = localizePath(lang, "/home");
   const sdkUrl = localizePath(lang, "/sdk");
   const apiUrl = localizePath(lang, "/api");
+  const mcpUrl = localizePath(lang, "/mcp");
 
   return [
     buildPrimaryLink(m.home({}, {locale: lang as Locale}), homeUrl),
     buildPrimaryLink(m.sdk({}, {locale: lang as Locale}), sdkUrl),
     buildPrimaryLink(m.api({}, {locale: lang as Locale}), apiUrl, sectionLinks?.api),
+    buildPrimaryLink(m.mcp({}, {locale: lang as Locale}), mcpUrl),
     {
       type: "button" as const,
       on: "nav" as const,
@@ -134,6 +136,7 @@ function footerToolsSection(lang: string, locale: Locale): FooterSection {
     links: [
       {text: m.footerCli({}, {locale}), url: localizePath(lang, "/home/developer/overview")},
       {text: m.footerSdk({}, {locale}), url: localizePath(lang, "/sdk")},
+      {text: m.footerMcp({}, {locale}), url: localizePath(lang, "/mcp")},
       {text: m.footerIntegrations({}, {locale}), url: localizePath(lang, "/sdk")},
       {text: m.footerExtensions({}, {locale}), url: localizePath(lang, "/sdk/media-react/examples")},
     ],

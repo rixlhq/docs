@@ -46,12 +46,17 @@ describe("renderLlmsIndex", () => {
     expect(render([pages[0]!])).not.toContain("## Guides");
   });
 
+  it("lists /mcp pages under an MCP section", () => {
+    const text = render([...pages, {url: "/mcp", slugs: ["mcp"], title: "MCP Server", description: "Connect AI tools."}]);
+    expect(text).toContain("## MCP\n\n- [MCP Server](https://developers.rixl.com/mcp.md): Connect AI tools.\n");
+  });
+
   it("points at the full text for the same language", () => {
     expect(renderLlmsIndex({lang: "fr", pages, baseUrl})).toContain("https://developers.rixl.com/fr/llms-full.txt");
   });
 
   it("[property] lists every page in a known section exactly once", () => {
-    const section = fc.constantFrom("home", "sdk", "api");
+    const section = fc.constantFrom("home", "sdk", "mcp", "api");
     const page = fc.record({
       section,
       leaf: fc.stringMatching(/^[a-z][a-z0-9-]{0,20}$/u),

@@ -20,6 +20,12 @@ describe("docs navigation", () => {
     expect(navLink("APIs")).toMatchObject({url: sectionLinks.api, activeSubfolders: ["/api"]});
   });
 
+  it("links MCP to /mcp in the header and footer", () => {
+    expect(navLink("MCP")).toMatchObject({url: "/mcp", activeSubfolders: ["/mcp"]});
+    const urls = FooterSections("en").flatMap((section) => section.links.map((link) => link.url));
+    expect(urls).toContain("/mcp");
+  });
+
   it("links Discord at its final address instead of the discord.gg short link", () => {
     const urls = FooterSections("en").flatMap((section) => section.links.map((link) => link.url));
     expect(urls).toContain("https://discord.com/invite/GZr8G3KgcH");
