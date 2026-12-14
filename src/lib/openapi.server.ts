@@ -30,6 +30,7 @@ const FETCH_ATTEMPTS = 3;
 const FETCH_TIMEOUT_MS = 30_000;
 
 let documentPromise: Promise<Record<string, unknown>> | undefined;
+let docsDocumentPromise: Promise<Record<string, unknown>> | undefined;
 
 async function resolveProjectRoot(): Promise<string> {
   let dir = dirname(fileURLToPath(import.meta.url));
@@ -112,7 +113,7 @@ async function readCachedDocument(cachePath: string, maxAgeMs?: number): Promise
   }
 }
 
-async function loadDocument(): Promise<Record<string, unknown>> {
+async function loadSourceDocument(): Promise<Record<string, unknown>> {
   const projectRoot = await resolveProjectRoot();
   const cachePath = join(projectRoot, "node_modules", ".cache", "rixl-openapi.json");
   let document: Record<string, unknown> | undefined;
@@ -137,12 +138,21 @@ async function loadDocument(): Promise<Record<string, unknown>> {
     }
   }
 
-  return normalizeApiTags(withDefaultApiHost(withoutInternalPaths(document)));
+  return document;
 }
 
 /** Memoised on the promise, so a build fetches the spec once rather than per page. */
+function sourceDocument() {
+  return (documentPromise ??= loadSourceDocument());
+}
+
+/** The spec as published at /openapi.json and /openapi.yaml: internal routes removed, servers filled in, tags left as written. */
+export async function getPublishedSpec() {
+  return withDefaultApiHost(withoutInternalPaths(await sourceDocument()));
+}
+
 function prepareDocument() {
-  return (documentPromise ??= loadDocument());
+  return (docsDocumentPromise ??= getPublishedSpec().then(normalizeApiTags));
 }
 
 function withoutInternalPaths(document: Record<string, unknown>) {

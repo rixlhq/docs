@@ -40,7 +40,7 @@ function buildPrerenderPages() {
   return [
     ...redirectPages,
     {path: "/api/search/en"},
-    {path: "/robots.txt"},
+    ...["/robots.txt", "/openapi.json", "/openapi.yaml"].map((path) => ({path})),
     ...staticDocsPages,
     ...staticMarkdownPages,
     ...ogPrerenderPages,
