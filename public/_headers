@@ -8,3 +8,14 @@
 
 /*
   X-Content-Type-Options: nosniff
+
+/.well-known/ard.json
+  Access-Control-Allow-Origin: *
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
+  Access-Control-Allow-Origin: *
+/openapi.json
+  Access-Control-Allow-Origin: *
+/openapi.yaml
+  Content-Type: application/yaml; charset=utf-8
+  Access-Control-Allow-Origin: *

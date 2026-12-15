@@ -9,6 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from "./routes/__root"
+import { Route as OpenapiDotjsonRouteImport } from "./routes/openapi[.]json"
+import { Route as OpenapiDotyamlRouteImport } from "./routes/openapi[.]yaml"
 import { Route as RobotsDottxtRouteImport } from "./routes/robots[.]txt"
 import { Route as SitemapEnDotxmlRouteImport } from "./routes/sitemap-en[.]xml"
 import { Route as SitemapDotxmlRouteImport } from "./routes/sitemap[.]xml"
@@ -23,6 +25,16 @@ import { Route as ApiSearchLocaleRouteImport } from "./routes/api/search.$locale
 import { Route as Char123LangChar125ApiIndexRouteImport } from "./routes/{-$lang}/api/index"
 import { Route as Char123LangChar125OgSplatRouteImport } from "./routes/{-$lang}/og/$"
 
+const OpenapiDotjsonRoute = OpenapiDotjsonRouteImport.update({
+  id: "/openapi.json",
+  path: "/openapi.json",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OpenapiDotyamlRoute = OpenapiDotyamlRouteImport.update({
+  id: "/openapi.yaml",
+  path: "/openapi.yaml",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: "/robots.txt",
   path: "/robots.txt",
@@ -96,6 +108,8 @@ const Char123LangChar125OgSplatRoute =
 
 export interface FileRoutesByFullPath {
   "/{-$lang}": typeof Char123LangChar125RouteRouteWithChildren
+  "/openapi.json": typeof OpenapiDotjsonRoute
+  "/openapi.yaml": typeof OpenapiDotyamlRoute
   "/robots.txt": typeof RobotsDottxtRoute
   "/sitemap-en.xml": typeof SitemapEnDotxmlRoute
   "/sitemap.xml": typeof SitemapDotxmlRoute
@@ -110,6 +124,8 @@ export interface FileRoutesByFullPath {
   "/{-$lang}/api/": typeof Char123LangChar125ApiIndexRoute
 }
 export interface FileRoutesByTo {
+  "/openapi.json": typeof OpenapiDotjsonRoute
+  "/openapi.yaml": typeof OpenapiDotyamlRoute
   "/robots.txt": typeof RobotsDottxtRoute
   "/sitemap-en.xml": typeof SitemapEnDotxmlRoute
   "/sitemap.xml": typeof SitemapDotxmlRoute
@@ -126,6 +142,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/{-$lang}": typeof Char123LangChar125RouteRouteWithChildren
+  "/openapi.json": typeof OpenapiDotjsonRoute
+  "/openapi.yaml": typeof OpenapiDotyamlRoute
   "/robots.txt": typeof RobotsDottxtRoute
   "/sitemap-en.xml": typeof SitemapEnDotxmlRoute
   "/sitemap.xml": typeof SitemapDotxmlRoute
@@ -143,6 +161,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | "/{-$lang}"
+    | "/openapi.json"
+    | "/openapi.yaml"
     | "/robots.txt"
     | "/sitemap-en.xml"
     | "/sitemap.xml"
@@ -157,6 +177,8 @@ export interface FileRouteTypes {
     | "/{-$lang}/api/"
   fileRoutesByTo: FileRoutesByTo
   to:
+    | "/openapi.json"
+    | "/openapi.yaml"
     | "/robots.txt"
     | "/sitemap-en.xml"
     | "/sitemap.xml"
@@ -172,6 +194,8 @@ export interface FileRouteTypes {
   id:
     | "__root__"
     | "/{-$lang}"
+    | "/openapi.json"
+    | "/openapi.yaml"
     | "/robots.txt"
     | "/sitemap-en.xml"
     | "/sitemap.xml"
@@ -188,6 +212,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   Char123LangChar125RouteRoute: typeof Char123LangChar125RouteRouteWithChildren
+  OpenapiDotjsonRoute: typeof OpenapiDotjsonRoute
+  OpenapiDotyamlRoute: typeof OpenapiDotyamlRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapEnDotxmlRoute: typeof SitemapEnDotxmlRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -197,6 +223,20 @@ export interface RootRouteChildren {
 
 declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
+    "/openapi.json": {
+      id: "/openapi.json"
+      path: "/openapi.json"
+      fullPath: "/openapi.json"
+      preLoaderRoute: typeof OpenapiDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/openapi.yaml": {
+      id: "/openapi.yaml"
+      path: "/openapi.yaml"
+      fullPath: "/openapi.yaml"
+      preLoaderRoute: typeof OpenapiDotyamlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/robots.txt": {
       id: "/robots.txt"
       path: "/robots.txt"
@@ -321,6 +361,8 @@ const Char123LangChar125RouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   Char123LangChar125RouteRoute: Char123LangChar125RouteRouteWithChildren,
+  OpenapiDotjsonRoute: OpenapiDotjsonRoute,
+  OpenapiDotyamlRoute: OpenapiDotyamlRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapEnDotxmlRoute: SitemapEnDotxmlRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

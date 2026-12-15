@@ -4,7 +4,7 @@
       "identifier": "urn:air:rixl.com:api:rixl-http-api",
       "displayName": "Rixl HTTP API",
       "type": "application/vnd.oai.openapi",
-      "url": "https://raw.githubusercontent.com/rixlhq/openapi/main/openapi.yaml",
+      "url": "https://developers.rixl.com/openapi.yaml",
       "description": "OpenAPI specification of the Rixl HTTP API for uploading, processing and delivering video and images. Reference pages: https://developers.rixl.com/llms.txt",
       "representativeQueries": [
         "upload a video to Rixl",
@@ -13,6 +13,59 @@
         "get a Rixl image by id"
       ],
       "tags": ["video", "images", "media", "api"]
+    },
+    {
+      "identifier": "urn:air:rixl.com:mcp:media-cloud",
+      "displayName": "RIXL Media Cloud MCP server",
+      "type": "application/mcp-server-card+json",
+      "data": {
+        "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+        "name": "com.rixl/mcp",
+        "title": "RIXL Media Cloud",
+        "description": "Video & image hosting, HLS streaming, subtitles, audio tracks, viewer analytics, feeds & webhooks.",
+        "version": "0.4.0",
+        "websiteUrl": "https://developers.rixl.com/mcp",
+        "repository": {
+          "url": "https://github.com/rixlhq/skills",
+          "source": "github"
+        },
+        "icons": [
+          {
+            "src": "https://rixl.com/icon.png",
+            "mimeType": "image/png",
+            "sizes": ["512x512"]
+          },
+          {
+            "src": "https://rixl.com/favicon.svg",
+            "mimeType": "image/svg+xml",
+            "sizes": ["any"]
+          }
+        ],
+        "remotes": [
+          {
+            "type": "streamable-http",
+            "url": "https://api.rixl.com/mcp",
+            "supportedProtocolVersions": ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"],
+            "headers": [
+              {
+                "name": "X-API-Key",
+                "description": "Optional RIXL Project API key from Project > API Keys for authenticated call operations; discovery and search_endpoints work without a key.",
+                "isRequired": false,
+                "isSecret": true
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Remote MCP server for Rixl: search the HTTP API, then read videos, images, feeds, viewer analytics, usage, billing and team access. Setup guide: https://developers.rixl.com/mcp",
+      "representativeQueries": [
+        "which of my Rixl videos had the most views this month",
+        "where do viewers drop off in this video",
+        "am I over my Rixl plan's storage or bandwidth limit",
+        "who has access to our Rixl organization"
+      ],
+      "capabilities": ["search_endpoints", "call"],
+      "tags": ["mcp", "video", "images", "analytics"]
     }
   ]
 }

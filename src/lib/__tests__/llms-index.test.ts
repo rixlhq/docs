@@ -27,6 +27,13 @@ describe("renderLlmsIndex", () => {
     expect(render()).toContain("- [Getting started](https://developers.rixl.com/home/getting-started.md)\n");
   });
 
+  it("links the OpenAPI spec served from this site, not from GitHub", () => {
+    expect(render()).toContain(
+      "- [OpenAPI specification](https://developers.rixl.com/openapi.yaml): the Rixl HTTP API contract, also at https://developers.rixl.com/openapi.json\n"
+    );
+    expect(render()).not.toContain("raw.githubusercontent.com");
+  });
+
   it("treats a blank description as none", () => {
     expect(render()).toContain("- [List videos](https://developers.rixl.com/api/videos/list.md)\n");
   });

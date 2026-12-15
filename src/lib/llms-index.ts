@@ -41,7 +41,7 @@ export function renderLlmsIndex({lang, pages, baseUrl}: {lang: string; pages: Ll
     "## Optional",
     "",
     `- [Full documentation text](${fullTextUrl}): every page above in one file`,
-    "- [OpenAPI specification](https://raw.githubusercontent.com/rixlhq/openapi/main/openapi.yaml): the Rixl HTTP API contract",
+    `- [OpenAPI specification](${new URL("/openapi.yaml", baseUrl).toString()}): the Rixl HTTP API contract, also at ${new URL("/openapi.json", baseUrl).toString()}`,
     "- [Rixl](https://rixl.com/llms.txt): product, pricing and company pages"
   );
 
