@@ -66,4 +66,22 @@ describe("root route", {timeout: COLD_IMPORT_TIMEOUT_MS}, () => {
 
     expect(head().links).toContainEqual({rel: "ard", href: "https://developers.rixl.com/.well-known/ard.json"});
   });
+
+  it("links the browser and touch icon set", async () => {
+    const {head} = await freshRoot();
+
+    expect(head().links).toEqual(
+      expect.arrayContaining([
+        {rel: "icon", type: "image/x-icon", href: "/favicon.ico", sizes: "any"},
+        {rel: "icon", type: "image/svg+xml", href: "/favicon.svg"},
+        {rel: "icon", type: "image/png", href: "/favicon-32x32.png", sizes: "32x32"},
+        {rel: "icon", type: "image/png", href: "/favicon-16x16.png", sizes: "16x16"},
+        {rel: "icon", type: "image/png", href: "/favicon-48x48.png", sizes: "48x48"},
+        {rel: "icon", type: "image/png", href: "/icon.png", sizes: "512x512"},
+        {rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180"},
+        {rel: "mask-icon", href: "/mask-icon.svg", color: "#000000"},
+        {rel: "manifest", href: "/manifest.json"},
+      ])
+    );
+  });
 });
