@@ -1,6 +1,6 @@
 import type {BaseLayoutProps} from "@/components/layout/shared";
 import {FooterSection} from "@/components/layout/footer/footer-content-section.tsx";
-import {DiscordIcon, GithubIcon, LogoWide, XIcon, YoutubeIcon} from "@/components/icons";
+import {DiscordIcon, GithubIcon, XIcon, YoutubeIcon} from "@/components/icons";
 import {ArrowUpRightIcon} from "lucide-react";
 import {ThemeToggle} from "@/components/theme-toggle";
 import {FullSearchTrigger, SearchTrigger} from "@/components/search-trigger";
@@ -78,7 +78,7 @@ function buildNavLinks(lang: string, sectionLinks?: SectionLinks) {
 function baseOptionsWithSectionLinks(lang: string, sectionLinks?: SectionLinks): BaseLayoutProps {
   return {
     nav: {
-      title: <LogoWide className="h-8 fill-black dark:invert" />,
+      title: <img src="/logos/rixl-wordmark.svg" alt="Rixl" className="h-8 w-auto dark:invert" />,
       url: localizePath(lang, "/home"),
       transparentMode: "top",
     },

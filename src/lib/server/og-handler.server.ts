@@ -1,10 +1,15 @@
 import "@tanstack/react-start/server-only";
+import fs from "node:fs/promises";
+import path from "node:path";
 import {generateOGImage} from "@/lib/og.server";
 import {routeLanguage} from "@/lib/locale-path";
 import {source} from "@/lib/source.server";
 import {notFound} from "@tanstack/react-router";
-import {LogoWideWhite} from "@/components/icons";
 import {createElement} from "react";
+
+const wordmarkPath = path.join(process.cwd(), "public/logos/rixl-wordmark.svg");
+const wordmarkSvg = (await fs.readFile(wordmarkPath, "utf8")).replace("currentColor", "#fff");
+const wordmarkDataUri = `data:image/svg+xml;base64,${Buffer.from(wordmarkSvg).toString("base64")}`;
 
 export const ogImageHandler = async ({params, request}: {params: {lang?: string; _splat?: string}; request: Request}) => {
   const splat = params._splat || "";
@@ -20,7 +25,11 @@ export const ogImageHandler = async ({params, request}: {params: {lang?: string;
   }
 
   const image = await generateOGImage(page, {
-    icon: createElement(LogoWideWhite, {
+    icon: createElement("img", {
+      src: wordmarkDataUri,
+      alt: "Rixl",
+      width: 360,
+      height: 60,
       style: {height: 60, width: 360},
     }),
   });
