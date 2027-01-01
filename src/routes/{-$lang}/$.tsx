@@ -6,7 +6,7 @@ import {docsPagePath, routeLanguage} from "@/lib/locale-path";
 import {buildDocBreadcrumbs, buildDocPageStructuredData} from "@/lib/structured-data";
 import {getPageMeta, SITE_NAME} from "@/lib/page-meta";
 import {buildSocialMeta} from "@/lib/social-meta";
-import {DocsBody, DocsDescription, DocsPage, DocsTitle} from "fumadocs-ui/page";
+import {DocsBody, DocsDescription, DocsPage, DocsTitle} from "fumadocs-ui/layouts/docs/page";
 import SharedLayout from "@/components/layout/shared/shared-layout";
 import {getMDXComponents} from "@/components/mdx-components";
 import {Footer} from "@/components/layout/footer/footer";
@@ -18,7 +18,9 @@ import {Suspense, use} from "react";
 import {useFumadocsLoader} from "fumadocs-core/source/client";
 import {StaticApiHtml} from "@/components/mdx/static-api-html";
 import {TableOfContents, TableOfContentsPopover} from "@/components/mdx/toc";
-import {Pagination} from "@/components/mdx/pagination";
+import {ContentLocaleProvider} from "@/components/mdx/content-locale";
+import {DocsFooter} from "@/components/mdx/docs-footer";
+import {TOCProvider} from "fumadocs-ui/layouts/docs/page/slots/toc";
 import {ContentSkeleton} from "@/components/mdx/content-skeleton";
 
 export const Route = createFileRoute("/{-$lang}/$")({
@@ -225,22 +227,16 @@ function DocsContent({toc, frontmatter, default: MDX, contentLocale}: LoadedDoc 
   const githubPath = pageSlug ? `content/${contentLocale}/${pageSlug}` : `content/${contentLocale}`;
 
   return (
-    <>
+    <ContentLocaleProvider locale={contentLocale}>
       <DocsPage
         className="pt-6 md:pt-6 xl:pt-6 md:px-7 xl:px-10"
         full={false}
         toc={toc}
-        tableOfContent={{component: <TableOfContents itemsLang={contentLocale} />}}
-        tableOfContentPopover={{component: <TableOfContentsPopover itemsLang={contentLocale} />}}
         breadcrumb={{includeRoot: false, includePage: true}}
-        slots={{breadcrumb: DocsBreadcrumb}}
-        footer={{
-          component: (
-            <>
-              <Pagination />
-              <Footer lang={lang} />
-            </>
-          ),
+        slots={{
+          breadcrumb: DocsBreadcrumb,
+          footer: DocsFooter,
+          toc: {provider: TOCProvider, main: TableOfContents, popover: TableOfContentsPopover},
         }}
       >
         <header className="relative space-y-2">
@@ -256,6 +252,6 @@ function DocsContent({toc, frontmatter, default: MDX, contentLocale}: LoadedDoc 
           </Suspense>
         </DocsBody>
       </DocsPage>
-    </>
+    </ContentLocaleProvider>
   );
 }

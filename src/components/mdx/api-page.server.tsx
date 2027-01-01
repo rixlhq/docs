@@ -57,7 +57,7 @@ export const APIPage = createOpenAPIPage({
         // present, and fumadocs-openapi always sets it. Without this Shiki
         // writes the light theme as inline styles, which outrank the
         // `.dark .shiki code span` rule and leave a white block in dark mode.
-        renderCodeBlock: (lang, code) => highlight(code, {lang, ...ctx.shikiOptions, defaultColor: false, components: codeBlockComponents}),
+        renderCodeBlock: (lang, code) => highlight(code, {lang, highlighter: ctx.highlighter, components: codeBlockComponents}),
       };
       const typedOperation = operation as MethodWithPath;
       const typedPathItem = pathItem as PathItemLite;

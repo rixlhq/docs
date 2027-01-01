@@ -1,6 +1,6 @@
 "use client";
 import {create} from "zbsearch";
-import {useDocsSearch} from "fumadocs-core/search/client";
+import {useStaticSearch} from "fumadocs-core/search/client";
 import {
   SearchDialog,
   SearchDialogClose,
@@ -29,15 +29,14 @@ function SearchEmpty() {
 
 export default function DefaultSearchDialog(props: SharedProps) {
   const {locale} = useI18n(); // (optional) for i18n
-  const {search, setSearch, query} = useDocsSearch({
-    type: "static",
+  const {search, onSearchChange, isLoading, data, error} = useStaticSearch({
     from: `/api/search/${locale}`,
     initDB: () => initDB(locale),
     locale,
   });
 
   return (
-    <SearchDialog search={search} onSearchChange={setSearch} isLoading={query.isLoading} {...props}>
+    <SearchDialog {...props} search={search} onSearchChange={onSearchChange} isLoading={isLoading} data={data} error={error}>
       <SearchDialogOverlay />
       <SearchDialogContent>
         <SearchDialogHeader>
@@ -45,7 +44,7 @@ export default function DefaultSearchDialog(props: SharedProps) {
           <SearchInput />
           <SearchDialogClose aria-label={m.closeSearch()} />
         </SearchDialogHeader>
-        <SearchDialogList items={query.data !== "empty" ? query.data : null} Empty={SearchEmpty} />
+        <SearchDialogList Empty={SearchEmpty} />
       </SearchDialogContent>
     </SearchDialog>
   );

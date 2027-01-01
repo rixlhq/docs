@@ -95,11 +95,11 @@ ${entries.join("\n")}
 </sitemapindex>`;
 }
 
-/** A page from the Fumadocs source: `data.type` is the `multiple()` key, `"docs"` for files under `content/`. */
+/** A page from the Fumadocs source: `type` is its source key, `"docs"` for files under `content/`. */
 interface SourcePage {
   slugs: string[];
   absolutePath?: string;
-  data: {type?: string};
+  type?: string;
 }
 
 /** Dates one language's pages; see `dateLanguagePages`. */
@@ -128,8 +128,8 @@ export async function dateLanguagePages({
 }): Promise<SitemapPage[]> {
   const dated = await Promise.all(
     pagesByLanguage.flatMap(({lang, pages}) =>
-      pages.map(async ({slugs, absolutePath, data}) => {
-        if (data.type === "docs" && !absolutePath)
+      pages.map(async ({slugs, absolutePath, type}) => {
+        if (type === "docs" && !absolutePath)
           throw new Error(`Content page ${pagePath({lang, slugs})} has no file path, so it can't get a sitemap date.`);
         return {lang, slugs, lastModified: absolutePath ? await lastModified(absolutePath) : undefined};
       })

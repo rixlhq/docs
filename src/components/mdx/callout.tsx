@@ -1,7 +1,7 @@
 import type {LucideIcon} from "lucide-react";
 import {AlertCircle, AlertTriangle, CheckCircle, Info} from "lucide-react";
 import type {ReactNode} from "react";
-import {Alert, AlertDescription, AlertTitle} from "@rixl/ui/alert";
+import {Banner, BannerDescription, BannerTitle} from "@rixl/ui/banner";
 import {cn} from "cn";
 
 /**
@@ -43,10 +43,13 @@ export function Callout({type = "info", title, children}: CalloutProps) {
   const variant = CALLOUT_VARIANT[type] ?? CALLOUT_VARIANT.info;
 
   return (
-    <Alert variant={variant} className={cn("not-prose my-6")}>
+    // @rixl/ui 0.12 mixes the icon toward the light-mode flare colour, which
+    // drops the warning icon below the 3:1 non-text contrast floor. Keep the
+    // icon on the banner's status text colour, like the title.
+    <Banner variant={variant} className={cn("not-prose my-6 [&>svg]:text-current")}>
       <IconComponent aria-hidden="true" />
-      {title ? <AlertTitle>{title}</AlertTitle> : null}
-      <AlertDescription
+      {title ? <BannerTitle>{title}</BannerTitle> : null}
+      <BannerDescription
         className={cn(
           "[&>p]:mb-2 [&>p:last-child]:mb-0",
           "[&>*:first-child]:mt-0 [&>*:last-child]:mb-0",
@@ -55,7 +58,7 @@ export function Callout({type = "info", title, children}: CalloutProps) {
         )}
       >
         {children}
-      </AlertDescription>
-    </Alert>
+      </BannerDescription>
+    </Banner>
   );
 }

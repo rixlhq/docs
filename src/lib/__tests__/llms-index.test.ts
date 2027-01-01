@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vite-plus/test";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {renderLlmsIndex, type LlmsIndexPage} from "@/lib/llms-index";
 
 const baseUrl = new URL("https://developers.rixl.com");

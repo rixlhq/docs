@@ -5,8 +5,7 @@
  * page" heading and "No Headings" empty-state text render via paraglide
  * (`m.toc`, `m.tocNoHeadings`) instead of the fumadocs translation table.
  *
- * Passed to `<DocsPage tableOfContent={{component: <TableOfContents />}} />`
- * and `<DocsPage tableOfContentPopover={{component: <TableOfContentsPopover />}} />`.
+ * Passed to `<DocsPage slots={{toc: {main: TableOfContents, popover: TableOfContentsPopover}}} />`.
  */
 import {ChevronDown, Text} from "lucide-react";
 import {type ComponentProps, type ReactNode, createContext, use, useEffect, useEffectEvent, useMemo, useRef, useState} from "react";
@@ -15,21 +14,21 @@ import {TOCItem, TOCItems} from "fumadocs-ui/components/toc/default";
 import {TOCScrollArea, useItems, useTOCItems} from "fumadocs-ui/components/toc";
 import {useTreePath} from "fumadocs-ui/contexts/tree";
 import {m} from "@/paraglide/messages";
+import {useContentLocale} from "./content-locale";
 import {cn} from "cn";
 
 type TOCProps = {
   container?: ComponentProps<"div">;
   header?: ReactNode;
   footer?: ReactNode;
-  /** The language of the page's headings, when it differs from the interface's. */
-  itemsLang?: string;
 };
 
 function TOCEmpty() {
   return <div className="rounded-lg border bg-fd-card p-3 text-xs text-fd-muted-foreground">{m.tocNoHeadings()}</div>;
 }
 
-export function TableOfContents({container, header, footer, itemsLang}: TOCProps) {
+export function TableOfContents({container, header, footer}: TOCProps) {
+  const itemsLang = useContentLocale();
   const items = useTOCItems();
 
   if (items.length === 0 && !header && !footer) {
@@ -91,7 +90,8 @@ function useClickOutside(open: boolean, ref: React.RefObject<HTMLElement | null>
   }, []);
 }
 
-export function TableOfContentsPopover({container, trigger, content, header, footer, itemsLang}: TOCPopoverProps) {
+export function TableOfContentsPopover({container, trigger, content, header, footer}: TOCPopoverProps) {
+  const itemsLang = useContentLocale();
   const items = useTOCItems();
   const ref = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);

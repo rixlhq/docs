@@ -120,9 +120,9 @@ describe("datePages", () => {
 
   it("dates content pages by their file and leaves generated pages undated", async () => {
     const pages = [
-      {slugs: ["home"], absolutePath: "content/en/home.mdx", data: {type: "docs"}},
-      {slugs: ["new"], absolutePath: "content/en/new.mdx", data: {type: "docs"}},
-      {slugs: ["api", "list"], data: {type: "api"}},
+      {slugs: ["home"], absolutePath: "content/en/home.mdx", type: "docs"},
+      {slugs: ["new"], absolutePath: "content/en/new.mdx", type: "docs"},
+      {slugs: ["api", "list"], type: "api"},
     ];
 
     expect(await datePages({pages, lang: "en", lastModified})).toEqual([
@@ -133,21 +133,21 @@ describe("datePages", () => {
   });
 
   it("fails on a content page without a file path", async () => {
-    const pages = [{slugs: ["home"], data: {type: "docs"}}];
+    const pages = [{slugs: ["home"], type: "docs"}];
 
     await expect(datePages({pages, lang: "en", lastModified})).rejects.toThrow(/page \/home has no file path/u);
   });
 
   it("dates a page by its file whatever its source key", async () => {
-    const pages = [{slugs: ["home"], absolutePath: "content/en/home.mdx", data: {type: "content"}}];
+    const pages = [{slugs: ["home"], absolutePath: "content/en/home.mdx", type: "content"}];
 
     expect(await datePages({pages, lang: "en", lastModified})).toEqual([{lang: "en", slugs: ["home"], lastModified: date}]);
   });
 
   it("fails when no page gets a date", async () => {
     const pages = [
-      {slugs: ["new"], absolutePath: "content/en/new.mdx", data: {type: "docs"}},
-      {slugs: ["api", "list"], data: {type: "api"}},
+      {slugs: ["new"], absolutePath: "content/en/new.mdx", type: "docs"},
+      {slugs: ["api", "list"], type: "api"},
     ];
 
     await expect(datePages({pages, lang: "en", lastModified})).rejects.toThrow(/No page got a sitemap date/u);
@@ -155,8 +155,8 @@ describe("datePages", () => {
 
   it("passes when only another language's pages have dates", async () => {
     const pagesByLanguage = [
-      {lang: "en", pages: [{slugs: ["home"], absolutePath: "content/en/home.mdx", data: {type: "docs"}}]},
-      {lang: "de", pages: [{slugs: ["new"], absolutePath: "content/de/new.mdx", data: {type: "docs"}}]},
+      {lang: "en", pages: [{slugs: ["home"], absolutePath: "content/en/home.mdx", type: "docs"}]},
+      {lang: "de", pages: [{slugs: ["new"], absolutePath: "content/de/new.mdx", type: "docs"}]},
     ];
 
     expect(await dateLanguagePages({pagesByLanguage, lastModified})).toEqual([
@@ -167,8 +167,8 @@ describe("datePages", () => {
 
   it("fails when no page in any language gets a date", async () => {
     const pagesByLanguage = [
-      {lang: "en", pages: [{slugs: ["new"], absolutePath: "content/en/new.mdx", data: {type: "docs"}}]},
-      {lang: "de", pages: [{slugs: ["new"], absolutePath: "content/de/new.mdx", data: {type: "docs"}}]},
+      {lang: "en", pages: [{slugs: ["new"], absolutePath: "content/en/new.mdx", type: "docs"}]},
+      {lang: "de", pages: [{slugs: ["new"], absolutePath: "content/de/new.mdx", type: "docs"}]},
     ];
 
     await expect(dateLanguagePages({pagesByLanguage, lastModified})).rejects.toThrow(/No page got a sitemap date/u);
