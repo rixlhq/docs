@@ -51,10 +51,10 @@ describe.each(["light", "dark"] as const)("%s theme", (theme) => {
     // axe's color-contrast rule returns no result for these tinted elements,
     // so measure the ratios directly: title/description >= 4.5:1 (WCAG 1.4.3),
     // icon >= 3:1 (WCAG 1.4.11) against the effective background.
-    const alert = container.querySelector('[data-slot="alert"]') as HTMLElement;
-    const title = alert.querySelector('[data-slot="alert-title"]') as HTMLElement;
-    const description = alert.querySelector('[data-slot="alert-description"]') as HTMLElement;
-    const icon = alert.querySelector("svg") as Element;
+    const banner = container.querySelector('[data-slot="banner"]') as HTMLElement;
+    const title = banner.querySelector('[data-slot="banner-title"]') as HTMLElement;
+    const description = banner.querySelector('[data-slot="banner-description"]') as HTMLElement;
+    const icon = banner.querySelector("svg") as Element;
     const titleRatio = contrastRatio(computedColor(title), effectiveBackground(title));
     const descriptionRatio = contrastRatio(computedColor(description), effectiveBackground(description));
     const iconRatio = contrastRatio(computedColor(icon), effectiveBackground(icon));

@@ -6,8 +6,8 @@
  * "Next Page" fallback labels render via paraglide (`m.prevPage`,
  * `m.nextPage`) instead of the fumadocs translation table.
  *
- * Rendered inside our custom `footer.component` slot on `<DocsPage>`, so
- * the fumadocs default Footer is fully replaced.
+ * Rendered inside our custom footer slot on `<DocsPage>` (see `DocsFooter`),
+ * so the fumadocs default Footer is fully replaced.
  *
  * Upstream gap: @rixl/ui `pagination` is a numbered page pager, not a
  * prev/next link-card navigation, so these link-cards stay local until

@@ -54,10 +54,10 @@ function FolderTrigger({className, style, children, ...props}: ComponentProps<ty
   return (
     <SidebarFolderTrigger
       className={cn(itemVariants({variant: collapsible ? "button" : null}), "w-full", className)}
-      style={{
+      style={(state) => ({
         paddingInlineStart: getItemOffset(depth - 1),
-        ...style,
-      }}
+        ...(typeof style === "function" ? style(state) : style),
+      })}
       {...props}
     >
       {children}

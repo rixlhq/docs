@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import {describe, expect, it} from "vite-plus/test";
 import {appendSchemaNode, createSchemaContext, formatLiteral, getSchemaTypeLabel, inferSchemaType} from "../openapi-schema";
 import type {OpenApiSchema} from "../types";

@@ -1,4 +1,4 @@
-import {DocsBody, DocsDescription, DocsPage, DocsTitle} from "fumadocs-ui/page";
+import {DocsBody, DocsDescription, DocsPage, DocsTitle} from "fumadocs-ui/layouts/docs/page";
 import {Skeleton} from "@rixl/ui/skeleton";
 
 const LINE_WIDTHS = ["w-full", "w-11/12", "w-4/5", "w-full", "w-2/3", "w-full", "w-5/6", "w-3/4"];
